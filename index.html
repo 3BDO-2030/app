@@ -342,6 +342,10 @@ function roleLabel(){
 function route(){
   var h=(location.hash||'').replace(/^#\/?/,'');
   if(h==='queries') return {view:'queries'};
+  if(h==='students') return {view:'students'};
+  if(h==='insurance') return {view:'insurance'};
+  if(h==='doctors') return {view:'doctors'};
+  if(h==='attendance') return {view:'attendance'};
   var m=/^cohort\/([^\/]+)(?:\/([^\/]+))?/.exec(h);
   if(m) return {view:'cohort', key:decodeURIComponent(m[1]), track:m[2]?decodeURIComponent(m[2]):''};
   return {view:'dash'};
@@ -353,6 +357,10 @@ function render(){
   if(S.gate==='gate'){ app.innerHTML=gateHtml(); bind(); return; }
   var r=route();
   if(r.view==='queries') app.innerHTML=queriesHtml();
+  else if(r.view==='students') app.innerHTML=studentsTab();
+  else if(r.view==='insurance') app.innerHTML=insuranceTab();
+  else if(r.view==='doctors') app.innerHTML=doctorsTab();
+  else if(r.view==='attendance') app.innerHTML=attendanceTab();
   else if(r.view==='cohort') app.innerHTML=cohortHtml(r.key, r.track);
   else app.innerHTML=dashHtml();
   bind();
@@ -825,6 +833,9 @@ function bind(){
   if($('#gUnlock')) $('#gUnlock').onclick=function(){ go(function(uu,pp){ return unlock(pp) }) };
   if($('#gLogin')) $('#gLogin').onclick=function(){ go(function(uu,pp){ return login(uu,pp) }) };
   if(p) p.onkeydown=function(e){ if(e.key==='Enter'){ var b=$('#gUnlock')||$('#gLogin'); if(b) b.click(); } };
+  Array.prototype.forEach.call(document.querySelectorAll('[data-tab]'),function(b){
+    b.onclick=function(){ location.hash='#/'+b.getAttribute('data-tab') };
+  });
   Array.prototype.forEach.call(document.querySelectorAll('[data-coh]'),function(b){
     b.onclick=function(){ location.hash='#/cohort/'+encodeURIComponent(b.getAttribute('data-coh')) };
   });
@@ -857,6 +868,69 @@ loadLocal().then(function(){
 }).catch(function(){
   S.gate='gate'; S.showLogin=true; S.gateErr='التخزين على الجهاز مش متاح'; render();
 });
+
+function tabBar(active){
+  var tabs=[['queries','استعلامات'],['students','الطلبة'],['insurance','كشف التأمين'],['doctors','الدكاترة'],['attendance','الحضور']];
+  return '<div class="tabs">'+tabs.map(function(t){
+    return '<button class="tab" data-tab="'+t[0]+'" aria-pressed="'+(t[0]===active)+'">'+esc(t[1])+'</button>';
+  }).join('')+'</div>';
+}
+function studentsTab(){
+  var total=allRows().length;
+  var h='<h1>الطلبة</h1><p class="sub">إضافة، حذف، فصل، إنذارات — القاعدة اللي بنيت عليها من الداتابيز نفسها.</p>';
+  h+=tabBar('students');
+  h+='<div class="card"><p style="margin:0 0 8px;font-weight:700">اللي موجود في البيانات دلوقتي</p>'+
+     '<div class="li"><span class="n mono">'+num(total)+'</span><div class="body"><p class="t">طالبة نشطة</p><p class="d">في الفرقتين، مقروءة من getStudents</p></div></div>'+
+     '<div class="li"><span class="n mono">627</span><div class="body"><p class="t">في أرشيف الطلبة</p><p class="d">جدول students_archive — الأرشيف اللي الشيت بيعمله</p></div></div>'+
+     '<div class="li"><span class="n mono">3</span><div class="body"><p class="t">محذوفة ومؤرشفة</p><p class="d">students_deleted: كل صف فيه سبب الحذف ومين حذف ووقت النقل</p></div></div>'+
+     '</div>';
+  h+='<div class="sec"><h2>الأربع أفعال</h2><span class="lbl">كل واحدة وشرطها من القاعدة</span></div>';
+  h+='<div class="card" style="padding:2px 14px">';
+  h+='<div class="li"><span class="tag no">مش مبني</span><div class="body"><p class="t">إضافة طالب</p><p class="d">مبنية فعلًا في شاشة الفرقة (سطر لكل طالبة + فحص تكرار في '+num(total)+').</p></div></div>';
+  h+='<div class="li"><span class="tag no">مش مبني</span><div class="body"><p class="t">فصل</p><p class="d">مش موجود كدالة في القاعدة. اللي موجود: students_archive (أرشيف) و students_deleted. محتاج دالة فصل منفصلة قبل ما يبقى زر.</p></div></div>';
+  h+='<div class="li"><span class="tag no">مش مبني</span><div class="body"><p class="t">حذف</p><p class="d">student_delete بترفض لو للطالبة تاريخ (حضور أو درجات أو سداد أو مستندات)، وبتنقل الصف لـstudents_deleted مع سبب ومين. الزر مش مبني في المرور ده لحد ما يتجرب بجلسة حقيقية.</p></div></div>';
+  h+='<div class="li"><span class="tag no">مش مبني</span><div class="body"><p class="t">إنذار</p><p class="d">القاعدة فيها v_attendance_warnings بتحسب نسبة الحضور من جدول الحضور — والجدول فاضي (٠ صف)، فالنسبة NULL مش صفر. مفيش جدول إنذارات مسجّل، فمفيش فعل بيتكتب.</p></div></div>';
+  h+='</div>';
+  h+='<p class="note">الأفعال التلاتة (فصل، حذف، إنذار) مش مبنية، ومكتوب جنبها ليه. زر بيعمل حاجة غير اللي مكتوب عليه أسوأ من مفيش زر.</p>';
+  return h;
+}
+function insuranceTab(){
+  var h='<h1>كشف التأمين</h1><p class="sub">مستند مستقل عن تصدير قايمة الطالبات.</p>';
+  h+=tabBar('insurance');
+  h+='<div class="card"><p style="margin:0 0 8px;font-weight:700">اللي موجود في القاعدة</p>'+
+     '<div class="li"><span class="tag ok">موجود</span><div class="body"><p class="t">insurance_batches</p><p class="d">دفعة لكل فرقة ومستند: المتوقع، المسجل، بدون رقم، الاستثناءات</p></div></div>'+
+     '<div class="li"><span class="tag ok">موجود</span><div class="body"><p class="t">insurance_lines</p><p class="d">سطر لكل طالبة: رقم الإيصال، المبلغ، التاريخ، الحالة، السبب، القرية والمركز</p></div></div>'+
+     '</div>';
+  h+='<div class="card"><p style="margin:0;color:var(--muted)">الكشف نفسه مش مبني في المرور ده. الأعمدة المعتمدة في الملف اللي اتعمل النهاردة الساعة ١٢:٠٣ مش معايا هنا، ومش هخترع مجموعة أعمدة — الكشف بيروح جهة، والعمود الناقص بيرجّعه.</p></div>';
+  h+='<p class="note">لما العمود المعتمد يتحط قدامي، التبويبة هتترسم بنفس الأعمدة دي من البيانات الحية، والناقص هيظهر عند الطالبة مش خالي.</p>';
+  return h;
+}
+function doctorsTab(){
+  var h='<h1>الدكاترة</h1><p class="sub">القايمة والمادة والفرقة والصلاحيات.</p>';
+  h+=tabBar('doctors');
+  h+='<div class="card"><p style="margin:0 0 8px;font-weight:700">اللي في القاعدة</p>'+
+     '<div class="li"><span class="n mono">0</span><div class="body"><p class="t">صفوف في جدول doctors</p><p class="d">الأعمدة: doctor_code, full_name, specialty, mobile, status, notes — الجدول موجود وفاضي</p></div></div>'+
+     '<div class="li"><span class="n mono">10</span><div class="body"><p class="t">مادة في courses</p><p class="d">كل مادة فيها خانة doctor و cohort_id و pass_mark — يعني الإسناد متسجل على المادة، مش على الدكتور</p></div></div>'+
+     '</div>';
+  h+='<div class="card"><p style="margin:0;color:var(--muted)">مفيش دكاترة متسجلين، فالقايمة فاضية فعلاً مش معطلة. الإسناد (مادة وفرقة) موجود على المادة؛ أول ما يتسجل دكتور على مادة، بيظهر من نفس الخانة.</p></div>';
+  h+='<div class="sec"><h2>الصلاحيات</h2><span class="lbl">مش مقروءة للصفحة</span></div>';
+  h+='<div class="card"><p style="margin:0;color:var(--muted)">صلاحيات الدكتور متسجلة في نظام أدوار الشيت وفي سياسات القاعدة، ومفيش قراءة ليها من البوابة. مش هكتب صلاحية الشاشة مش بتفرضها — القسم ده هيفضل يقول «مش مقروءة» لحد ما تبقى فيه قراءة حقيقية.</p></div>';
+  h+='<p class="note">مفيش صفوف دكاترة ومفيش قراءة صلاحيات، فالشاشة بتقول الاتنين بدل ما ترسم جدول فاضي يبان كأنه شغال.</p>';
+  return h;
+}
+function attendanceTab(){
+  var h='<h1>متابعة الحضور</h1><p class="sub">اللي الدكاترة سجلوه — مش رقم محسوب بدل السجل.</p>';
+  h+=tabBar('attendance');
+  h+='<div class="card"><p style="margin:0 0 8px;font-weight:700">مفيش محاضرات متسجلة</p>'+
+     '<p style="margin:0;color:var(--muted)">جدول الحضور في القاعدة ٠ صف — كل اللي كان فيه بيانات تجربة واتشال النهاردة. والجدول الدراسي نفسه لسه مش متسجل، فمفيش محاضرة يتعلّق بيها حضور.</p></div>';
+  h+='<div class="card"><p style="margin:0 0 8px;font-weight:700">التلات حالات مختلفة</p>'+
+     '<div class="li"><span class="tag no">الحالة ١</span><div class="body"><p class="t">مفيش محاضرات متسجلة</p><p class="d">دي الحالة الحالية — مفيش جدول دراسي، فمفيش حاجة تتسجل</p></div></div>'+
+     '<div class="li"><span class="tag warn">الحالة ٢</span><div class="body"><p class="t">فيه محاضرات ومحدش سجّل</p><p class="d">مش هي دي اللي انت شايفها — دي هتبان لما المحاضرات تتسجل</p></div></div>'+
+     '<div class="li"><span class="tag no">الحالة ٣</span><div class="body"><p class="t">القراءة فشلت</p><p class="d">بتظهر بشريط أحمر باسم القراءة اللي فشلت، مش شاشة فاضية</p></div></div>'+
+     '</div>';
+  h+='<p class="note">الشاشة بتميّز التلاتة بالنص، مش بشكل فاضي واحد. نسبة الحضور في القاعدة بترجع NULL لما مفيش جلسات — مش صفر — والشاشة بتتبع نفس القاعدة.</p>';
+  return h;
+}
 </script>
 </body>
 </html>
