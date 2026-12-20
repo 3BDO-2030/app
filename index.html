@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#16233d">
+<title>لوحة التحكم — معهد التمريض ببرج نور الحمص</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#16233d; --navy2:#22325a; --pink:#e5487e; --pink-soft:#fdeef4; --pink-line:#f6d3e0;
+  --ink:#16233d; --muted:#78808f; --line:#e8eaef; --page:#f6f7f9;
+  --green:#177a4a; --green-soft:#e9f6ee; --amber:#95650f; --amber-soft:#fdf4e3;
+  --grey-soft:#eceef2; --white:#fff;
+  --fs0:12px; --fs1:13px; --fs2:15px; --fs3:17px; --fs4:22px; --fs5:29px;
+  --r:16px; --tap:46px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--page);color:var(--ink);font-family:Cairo,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{font-size:var(--fs2);line-height:1.65}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px 40px}
+.hdr{position:sticky;top:0;z-index:20;background:var(--white);border-bottom:2px solid var(--pink-line)}
+.hdr .in{max-width:1000px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px 16px;min-height:62px}
+.brand{display:flex;align-items:center;gap:10px;flex:1;justify-content:flex-end;min-width:0}
+.brand .nm{font-weight:800;font-size:15px;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(min-width:760px){.brand .nm{font-size:var(--fs3)}}
+.logo{width:38px;height:38px;border-radius:50%;background:var(--pink);display:grid;place-items:center;flex:none;box-shadow:0 0 0 3px #fff,0 0 0 5px var(--pink-soft)}
+.logo svg{width:22px;height:22px;fill:#fff}
+.pill{display:inline-flex;align-items:center;gap:5px;background:var(--pink-soft);color:var(--navy);font-size:12.5px;font-weight:700;padding:7px 10px;border-radius:999px;border:1px solid var(--pink-line);white-space:nowrap}
+.pill svg{width:14px;height:14px;fill:var(--pink)}
+h1{font-size:var(--fs5);line-height:1.25;margin:22px 0 6px;font-weight:800;letter-spacing:-.3px}
+h2{font-size:var(--fs3);margin:0;font-weight:800}
+.sub{color:var(--muted);font-size:var(--fs1);margin:0 0 18px}
+.card{background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:0 0 14px}
+.sec{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:22px 0 0;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.sec .lbl{font-size:var(--fs1);color:var(--muted)}
+.stats{display:grid;grid-template-columns:1fr 1fr;background:var(--white);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.st{padding:16px 12px;text-align:center;border-bottom:1px solid var(--line)}
+.st:nth-child(odd){border-left:1px solid var(--line)}
+.st:nth-child(3),.st:nth-child(4){border-bottom:none}
+.st .k{font-size:var(--fs1);color:var(--muted);margin:0 0 6px}
+.st .v{font-size:26px;font-weight:800;line-height:1.15;letter-spacing:-.5px}
+.st .v.warn{color:var(--amber)}
+.st .n{font-size:var(--fs0);color:var(--muted);margin:4px 0 0}
+.li{display:flex;align-items:center;gap:12px;padding:14px 2px;border-bottom:1px solid var(--line);min-height:var(--tap)}
+.li:last-child{border-bottom:none}
+.li .body{flex:1;min-width:0}
+.li .t{font-weight:700;font-size:var(--fs2);margin:0}
+.li .d{color:var(--muted);font-size:var(--fs1);margin:2px 0 0}
+.li .n{font-weight:800;font-size:var(--fs3);min-width:34px;text-align:left}
+.chev{width:22px;height:22px;fill:#b9c0cc;flex:none}
+button{font-family:inherit;font-size:inherit;color:inherit;background:none;border:none;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:var(--tap);padding:0 18px;border-radius:12px;font-weight:700;font-size:var(--fs2)}
+.btn.primary{background:var(--navy);color:#fff}
+.btn.primary:active{background:var(--navy2)}
+.btn.ghost{background:var(--white);border:1px solid var(--line)}
+.btn.block{width:100%}
+.btn[disabled]{opacity:.55}
+.linkrow{display:flex;align-items:center;gap:12px;width:100%;text-align:right;padding:14px 4px;border-bottom:1px solid var(--line);min-height:var(--tap)}
+.linkrow:last-child{border-bottom:none}
+.linkrow .ic{width:38px;height:38px;border-radius:12px;background:var(--grey-soft);display:grid;place-items:center;flex:none}
+.linkrow .ic svg{width:19px;height:19px;fill:var(--navy)}
+.linkrow .body{flex:1;min-width:0}
+.linkrow .t{font-weight:700;margin:0;font-size:var(--fs2)}
+.linkrow .d{color:var(--muted);font-size:var(--fs1);margin:2px 0 0}
+.note{color:var(--muted);font-size:var(--fs0);border-right:3px solid var(--pink-line);padding:2px 10px 2px 0;margin:14px 0 0;line-height:1.8}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.chip{min-height:var(--tap);padding:0 13px;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:700;font-size:12.5px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.chip[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.chip .n{opacity:.75;font-weight:600}
+.tabs{display:flex;gap:18px;border-bottom:1px solid var(--line);margin:6px 0 16px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{padding:12px 2px;font-weight:700;font-size:var(--fs2);color:var(--muted);white-space:nowrap;border-bottom:3px solid transparent;min-height:var(--tap)}
+.tab[aria-pressed="true"]{color:var(--navy);border-bottom-color:var(--pink)}
+.tab[disabled]{opacity:.5}
+.srch{display:flex;gap:10px;align-items:center;margin:0 0 12px}
+.srch input{flex:1;min-height:var(--tap);border:1px solid var(--line);border-radius:12px;padding:0 14px;font-family:inherit;font-size:var(--fs2);background:#fff;color:var(--ink);min-width:0}
+.srch input:focus{outline:2px solid var(--pink-line);border-color:var(--pink)}
+.srch .ic{position:relative;flex:1;display:flex;align-items:center}
+.srch .ic svg{position:absolute;right:12px;width:18px;height:18px;fill:#aeb6c2}
+.srch .ic input{padding-right:38px;width:100%}
+.rw{display:flex;align-items:center;gap:12px;padding:13px 2px;border-bottom:1px solid var(--line);min-height:var(--tap);width:100%;text-align:right}
+.rw:last-child{border-bottom:none}
+.rw .idx{width:40px;height:40px;border-radius:12px;background:#f2f4f7;display:grid;place-items:center;font-weight:800;color:var(--navy);flex:none;font-size:var(--fs1)}
+.rw .body{flex:1;min-width:0}
+.rw .nm{font-weight:700;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rw .mt{color:var(--muted);font-size:var(--fs0)}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}
+.tag{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--grey-soft);color:#5d6573;white-space:nowrap}
+.tag.ok{background:var(--green-soft);color:var(--green)}
+.tag.warn{background:var(--amber-soft);color:var(--amber)}
+.tag.no{background:#f2f3f6;color:#7c8492}
+.skel{height:64px;border-radius:14px;background:linear-gradient(90deg,#eef0f4,#f7f8fa,#eef0f4);background-size:200% 100%;animation:sk 1.2s linear infinite;margin:0 0 10px}
+@keyframes sk{0%{background-position:0 0}100%{background-position:-200% 0}}
+.err{background:#fdeff2;border:1px solid #f7cfd9;color:#8d2340;border-radius:12px;padding:10px 12px;font-size:var(--fs1);margin:10px 0}
+.gate{max-width:520px;margin:0 auto}
+.step{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:var(--fs1);margin:18px 0 6px}
+.fld{display:block;margin:0 0 12px}
+.fld span{display:block;font-size:var(--fs1);color:var(--muted);margin:0 0 6px;font-weight:600}
+.fld input{width:100%;min-height:var(--tap);border:1px solid var(--line);border-radius:12px;padding:0 14px;font-family:inherit;font-size:var(--fs2);background:#fff;color:var(--ink)}
+.fld input:focus{outline:2px solid var(--pink-line);border-color:var(--pink)}
+.toast{position:fixed;right:50%;transform:translateX(50%);bottom:24px;background:var(--navy);color:#fff;padding:12px 18px;border-radius:999px;font-size:var(--fs1);font-weight:700;box-shadow:0 8px 24px rgba(16,28,52,.25);opacity:0;pointer-events:none;transition:opacity .2s;z-index:60;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+.mono{font-variant-numeric:tabular-nums}
+@media(min-width:760px){
+  :root{--fs5:34px}
+  .stats{grid-template-columns:repeat(4,1fr)}
+  .st{border-bottom:none!important;border-left:1px solid var(--line)}
+  .st:last-child{border-left:none}
+}
+</style>
+</head>
+<body>
+<div class="hdr"><div class="in">
+  <span class="pill" id="rolePill"><svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3zm0 2.2 6 2.2V11c0 4-2.6 7.4-6 8.9C8.6 18.4 6 15 6 11V6.4l6-2.2z"/></svg><span id="roleTxt">مش داخل</span></span>
+  <div class="brand"><span class="nm">معهد التمريض ببرج نور الحمص</span><span class="logo"><svg viewBox="0 0 24 24"><path d="M10 2h4v6h6v4h-6v6h-4v-6H4V8h6V2z"/></svg></span></div>
+</div></div>
+<div class="wrap" id="app"></div>
+<div class="toast" id="toast"></div>
+<script>
+/* لوحة التحكم والفرقة — معهد التمريض ببرج نور الحمص */
+var API='https://script.google.com/macros/s/AKfycbxuKsVBi16-qifAAJjj8--8W7Iw43OOCRmTNMnUp7GKbGAwPqRjXI09luMeq-MsZHA/exec';
+var APP_LINK=API;
+var DB_NAME='mahad-offline', ENC_V=1, ITER=600000;
+var $=function(s){return document.querySelector(s)};
+var S={
+  gate:'loading', gateErr:'', gateBusy:false, showLogin:false,
+  token:'', user:'', session:null, verifier:null, rawTok:null, gateUser:'', gatePass:'',
+  cohorts:[], data:{}, busy:'', err:{}, money:null, moneyErr:'', moneyFn:'', moneyAt:0, lastRead:0,
+  cohort:null, q:'', filter:'all', adding:false, add:{}, addErr:'', addDup:null
+};
+var _db=null;
+function db(){
+  if(_db) return Promise.resolve(_db);
+  return new Promise(function(res,rej){
+    var q=indexedDB.open(DB_NAME,1);
+    q.onupgradeneeded=function(){var d=q.result; if(!d.objectStoreNames.contains('kv')) d.createObjectStore('kv',{keyPath:'k'})};
+    q.onsuccess=function(){_db=q.result;res(_db)};
+    q.onerror=function(){rej(q.error)};
+  });
+}
+function kvRaw(k){
+  return db().then(function(d){return new Promise(function(res,rej){
+    var t=d.transaction('kv','readonly').objectStore('kv').get(k);
+    t.onsuccess=function(){res(t.result?t.result.v:null)};
+    t.onerror=function(){rej(t.error)};
+  })});
+}
+function b64(buf){var b=new Uint8Array(buf),s='';for(var i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);return btoa(s)}
+function unb64(s){var bin=atob(s),b=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);return b}
+function derive2(pass,saltB64,iter){
+  var enc=new TextEncoder();
+  return crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveBits'])
+    .then(function(k){return crypto.subtle.deriveBits({name:'PBKDF2',salt:unb64(saltB64),iterations:iter||ITER,hash:'SHA-256'},k,512)})
+    .then(function(bits){
+      var b=new Uint8Array(bits);
+      return crypto.subtle.importKey('raw',b.slice(32,64),{name:'AES-GCM'},false,['encrypt','decrypt'])
+        .then(function(key){return {hash:b64(b.slice(0,32)),key:key}});
+    });
+}
+function aadFor(k){return new TextEncoder().encode('mahad|'+ENC_V+'|'+String(k))}
+function decVal(k,rec,key){
+  return crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(rec.iv),additionalData:aadFor(k)},key,unb64(rec.ct))
+    .then(function(pt){return JSON.parse(new TextDecoder().decode(pt))});
+}
+function sha8(t){
+  if(!t) return Promise.resolve('');
+  return crypto.subtle.digest('SHA-256',new TextEncoder().encode(String(t))).then(function(h){
+    var b=new Uint8Array(h),o='';for(var i=0;i<8;i++)o+=('0'+b[i].toString(16)).slice(-2);return o;
+  }).catch(function(){return ''});
+}
+function jsonp(p,ms){
+  return new Promise(function(res,rej){
+    var name='cb'+Math.random().toString(36).slice(2);
+    var url=API+'?p=api&fn='+encodeURIComponent(p.fn)+'&cb='+name;
+    if(p.token)url+='&token='+encodeURIComponent(p.token);
+    if(p.args&&p.args.length)url+='&args='+encodeURIComponent(JSON.stringify(p.args));
+    if(p.opId)url+='&opId='+encodeURIComponent(p.opId);
+    if(p.ofn)url+='&ofn='+encodeURIComponent(p.ofn);
+    if(p.uh)url+='&uh='+encodeURIComponent(p.uh);
+    var s=document.createElement('script'),done=false;
+    var t=setTimeout(function(){finish(new Error('انتهت مدة الاتصال بالسيرفر'))},ms||15000);
+    function finish(e,d){
+      if(done)return;done=true;clearTimeout(t);
+      try{delete window[name]}catch(_){window[name]=undefined}
+      if(s.parentNode)s.parentNode.removeChild(s);
+      if(e){rej(e)}else{res(d)}
+    }
+    window[name]=function(d){finish(null,d)};
+    s.onerror=function(){finish(new Error('مفيش اتصال بالسيرفر'))};
+    s.src=url;
+    document.head.appendChild(s);
+  });
+}
+function unwrap(r){
+  if(!r||typeof r!=='object') throw new Error('رد غير مفهوم من السيرفر');
+  if(!r.ok){var e=new Error(r.error||'حصل خطأ'); e.session=/الجلسة/.test(String(r.error||'')); throw e;}
+  return r.result;
+}
+function read(fn,args){ return jsonp({fn:fn,token:S.token,args:args||[]}).then(unwrap); }
+function poll(opId,fn,uh,deadline,wait){
+  if(Date.now()>deadline) return Promise.reject(new Error('السيرفر ما ردّش في الوقت'));
+  return sleep(wait).then(function(){
+    return jsonp({fn:'opResult',opId:opId,ofn:fn,uh:uh},9000).catch(function(){return null});
+  }).then(function(r){
+    if(r&&r.state==='done') return r;
+    return poll(opId,fn,uh,deadline,Math.min(wait+300,2200));
+  });
+}
+function write(fn,args){
+  var opId=uid();
+  return sha8(S.token).then(function(uh){
+    return fetch(API+'?p=api',{method:'POST',mode:'no-cors',cache:'no-store',
+      headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify({fn:fn,token:S.token||'',args:args||[],opId:opId,uh:uh})})
+      .then(function(){return poll(opId,fn,uh,Date.now()+30000,600)});
+  }).then(unwrap);
+}
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+function uid(){return 'op'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function digits(s){return String(s==null?'':s).replace(/[٠-٩]/g,function(d){return String(d.charCodeAt(0)-0x0660)}).replace(/[۰-۹]/g,function(d){return String(d.charCodeAt(0)-0x06F0)}).replace(/[^0-9]/g,'')}
+function num(n){ if(n==null||n==='') return '—'; var v=Number(n); if(!isFinite(v)) return '—'; return v.toLocaleString('en-US'); }
+var MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+function fmtDT(ts){
+  if(!ts) return '—';
+  var d=new Date(ts);
+  var h=d.getHours(), m=d.getMinutes(), ap=h<12?'ص':'م';
+  var h12=h%12; if(h12===0) h12=12;
+  return d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear()+'، '+h12+':'+('0'+m).slice(-2)+' '+ap;
+}
+function toast(msg){
+  var t=$('#toast'); if(!t) return;
+  t.textContent=msg; t.className='toast on';
+  clearTimeout(t._t); t._t=setTimeout(function(){t.className='toast'},2600);
+}
+
+function loadLocal(){
+  return Promise.all([kvRaw('session'),kvRaw('verifier'),kvRaw('lastOwner'),kvRaw('tok')])
+    .then(function(r){
+      S.session=r[0]||null; S.verifier=r[1]||null; S.rawTok=r[3]||null;
+      S.user=(S.session&&(S.session.owner||S.session.user))||r[2]||(S.verifier&&S.verifier.user)||'';
+    });
+}
+function unlock(pass){
+  var v=S.verifier;
+  if(!v) return Promise.reject(new Error('مفيش جلسة محفوظة على الجهاز'));
+  return derive2(pass,v.salt,v.iter||ITER).then(function(d){
+    if(d.hash!==v.hash) throw new Error('كلمة السر غلط');
+    if(!S.rawTok) throw new Error('مفيش توكن محفوظ — سجّل الدخول');
+    return decVal('tok',S.rawTok,d.key);
+  }).then(function(tok){
+    if(!tok) throw new Error('التوكن مش مقروء');
+    S.token=tok; S.gate='app'; return loadAll();
+  });
+}
+function login(user,pass){
+  return write('login',[user,pass]).then(function(r){
+    if(r&&r.token){
+      S.token=r.token; S.user=user;
+      S.session={owner:user,user:user,name:r.name||'',role:r.role||''};
+      S.gate='app'; return loadAll();
+    }
+    if(r&&r.request) throw new Error('الجهاز ده محتاج موافقة مدير النظام على الدخول');
+    throw new Error((r&&r.error)||'تعذر الدخول');
+  });
+}
+function loadAll(){
+  S.busy='load'; S.err={}; render();
+  return read('getCohorts').then(function(cs){
+    S.cohorts=cs||[];
+    if(!S.cohorts.length) throw new Error('مفيش فرق في الحساب');
+    var jobs=[];
+    S.cohorts.forEach(function(c){
+      jobs.push(read('getStudents',[c.key]).then(function(st){
+        S.data[c.key]=S.data[c.key]||{};
+        S.data[c.key].rows=(st&&st.rows)||[];
+        S.data[c.key].label=(st&&st.label)||c.label||c.key;
+        S.data[c.key].verified=st?st.verified:null;
+        S.data[c.key].studentsAt=Date.now();
+      }).catch(function(e){ S.err['الطلبة ('+c.key+')']=e.message||'فشلت'; }));
+      jobs.push(read('getDocsScreen',[c.key]).then(function(d){
+        S.data[c.key]=S.data[c.key]||{};
+        S.data[c.key].docs=d||null;
+        S.data[c.key].perDoc=(d&&d.perDoc)||[];
+        S.data[c.key].missing={};
+        ((d&&d.missing)||[]).forEach(function(m){ S.data[c.key].missing[String(m.code)]=m.missing||[] });
+        S.data[c.key].docsAt=Date.now();
+      }).catch(function(e){ S.err['المستندات ('+c.key+')']=e.message||'فشلت'; }));
+    });
+    return Promise.all(jobs);
+  }).then(function(){
+    return tryMoney();
+  }).then(function(){
+    S.lastRead=Date.now(); S.busy='';
+    if(!S.cohort) S.cohort=(S.cohorts[0]||{}).key||null;
+    render();
+  }).catch(function(e){
+    S.busy='';
+    if(e.session){ S.gate='gate'; S.gateErr='انتهت الجلسة — افتح تاني بكلمة السر'; }
+    else S.err['getCohorts']=e.message||'تعذر تحميل الفرق';
+    render();
+  });
+}
+function tryMoney(){
+  var names=['getMoneySummary','moneySummary','getFinance','getMoney','getFinanceSummary'];
+  var i=0;
+  function next(){
+    if(i>=names.length){ S.money=null; return Promise.resolve(); }
+    var fn=names[i++];
+    return read(fn,[]).then(function(r){ S.money=r; S.moneyFn=fn; S.moneyAt=Date.now(); })
+      .catch(function(e){ S.moneyErr=e.message||'فشلت'; return next(); });
+  }
+  return next();
+}
+function allRows(){ var out=[]; S.cohorts.forEach(function(c){ ((S.data[c.key]||{}).rows||[]).forEach(function(r){ out.push(r) }) }); return out }
+function totalStudents(){ var n=0; S.cohorts.forEach(function(c){ n+=Number(c.count||(((S.data[c.key]||{}).rows)||[]).length||0) }); return n }
+function docsTotals(){
+  var t={students:0, none:0, onlyOne:0, missingAny:0, perDocCount:0, ok:false};
+  S.cohorts.forEach(function(c){
+    var d=S.data[c.key]; if(!d||!d.docs) return;
+    t.ok=true;
+    var per=(d.perDoc||[]).length; if(per) t.perDocCount=per;
+    var rows=d.rows||[]; t.students+=rows.length;
+    rows.forEach(function(r){
+      var miss=(d.missing[String(r.code)]||[]).length;
+      if(per&&miss>=per) t.none++;
+      else if(per&&miss===per-1) t.onlyOne++;
+      if(miss>0) t.missingAny++;
+    });
+  });
+  return t;
+}
+
+function roleLabel(){
+  if(S.gate!=='app') return 'مش داخل';
+  var s=S.session||{};
+  return s.role||s.name||'داخل';
+}
+function render(){
+  var app=$('#app');
+  var rt=$('#roleTxt'); if(rt) rt.textContent=roleLabel();
+  if(S.gate==='loading'){ app.innerHTML='<div class="skel" style="height:120px"></div><div class="skel"></div><div class="skel"></div>'; bind(); return; }
+  if(S.gate==='gate'){ app.innerHTML=gateHtml(); bind(); return; }
+  var m=/^#?\/?cohort\/([^\/]+)/.exec(location.hash||'');
+  if(m) app.innerHTML=cohortHtml(decodeURIComponent(m[1]));
+  else app.innerHTML=dashHtml();
+  bind();
+}
+function gateHtml(){
+  if(S.verifier){
+    return '<div class="gate">'+
+      '<h1>الدخول</h1>'+
+      '<p class="sub">نفس اللي بيحصل دلوقتي على صفحة الطلبة، من غير أي زيادة.</p>'+
+      '<div class="step"><span>الخطوة 1 من 3</span><b>افتح الجلسة اللي على الجهاز</b></div>'+
+      '<div class="card">'+
+        (S.gateErr?'<div class="err">'+esc(S.gateErr)+'</div>':'')+
+        '<label class="fld"><span>اسم الدخول</span><input id="gu" value="'+esc(S.gateUser||S.user)+'" autocomplete="username" readonly></label>'+
+        '<label class="fld"><span>كلمة السر</span><input id="gp" type="password" value="'+esc(S.gatePass)+'" autocomplete="current-password"></label>'+
+        '<button class="btn primary block" id="gUnlock"'+(S.gateBusy?' disabled':'')+'>'+(S.gateBusy?'بيفتح…':'فتح')+'</button>'+
+        '<button class="btn ghost block" id="gSwitch" style="margin-top:8px">دخول بحساب تاني</button>'+
+      '</div>'+
+      '<p class="note">في النموذج الأزرار بتتنقل بس. في الحقيقة الكود بيتحقق منه السيرفر، والجلسة بتتحفظ على الجهاز.</p>'+
+    '</div>';
+  }
+  if(!S.showLogin){
+    return '<div class="gate">'+
+      '<h1>الدخول</h1>'+
+      '<p class="sub">نفس اللي بيحصل دلوقتي على صفحة الطلبة، من غير أي زيادة.</p>'+
+      '<div class="step"><span>الخطوة 1 من 3</span><b>مفيش جلسة على الجهاز ده</b></div>'+
+      '<div class="card">'+
+        '<p style="margin:0 0 14px;color:var(--muted)">الصفحة مش بتطلب حساب جديد. الجلسة بتتيجي من التطبيق اللي على الجهاز.</p>'+
+        (S.gateErr?'<div class="err">'+esc(S.gateErr)+'</div>':'')+
+        '<button class="btn primary block" id="gShow">دخول بحساب المعهد</button>'+
+      '</div>'+
+      '<p class="note">في النموذج الأزرار بتتنقل بس. في الحقيقة الكود بيتحقق منه السيرفر، والجلسة بتتحفظ على الجهاز.</p>'+
+    '</div>';
+  }
+  return '<div class="gate">'+
+    '<h1>الدخول</h1>'+
+    '<p class="sub">بحساب المعهد نفسه — نفس الدخول اللي بتستخدمه في التطبيق.</p>'+
+    '<div class="step"><span>الخطوة 2 من 3</span><b>اسم الدخول وكلمة السر</b></div>'+
+    '<div class="card">'+
+      (S.gateErr?'<div class="err">'+esc(S.gateErr)+'</div>':'')+
+      '<label class="fld"><span>اسم الدخول</span><input id="gu" value="'+esc(S.gateUser)+'" autocomplete="username"></label>'+
+      '<label class="fld"><span>كلمة السر</span><input id="gp" type="password" value="'+esc(S.gatePass)+'" autocomplete="current-password"></label>'+
+      '<button class="btn primary block" id="gLogin"'+(S.gateBusy?' disabled':'')+'>'+(S.gateBusy?'بيدخل…':'دخول')+'</button>'+
+      (S.verifier?'<button class="btn ghost block" id="gBack" style="margin-top:8px">رجوع</button>':'')+
+    '</div>'+
+    '<p class="note">التوكن بيفضل في الذاكرة بس — أول ما تقفل التاب بتموت، ومفيش توكن بيتخزن على الجهاز من الصفحة دي.</p>'+
+  '</div>';
+}
+function errBox(){
+  var ks=Object.keys(S.err);
+  if(!ks.length) return '';
+  return '<div class="err">قراءة فشلت: '+ks.map(function(k){return esc(k)+' — '+esc(S.err[k])}).join(' · ')+'</div>';
+}
+function loadingHtml(){ return '<div class="skel" style="height:110px"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>' }
+function dashHtml(){
+  if(S.busy==='load'&&!Object.keys(S.data).length) return '<h1>لوحة التحكم</h1><p class="sub">بيتحمّل من بوابة التطبيق…</p>'+loadingHtml();
+  var total=totalStudents();
+  var dt=docsTotals();
+  var payers=null, collected=null, moneyOk=false;
+  if(S.money){
+    var p=(S.money&&S.money.payments)||S.money;
+    payers=(p&&(p.n!=null?p.n:p.count));
+    collected=(p&&(p.total!=null?p.total:p.collected));
+    moneyOk=(payers!=null||collected!=null);
+  }
+  var split=S.cohorts.map(function(c){return c.count}).filter(function(x){return x!=null}).join(' + ');
+  var pend=[
+    {t:'طلبة ناقصهم مستندات', n:dt.ok?dt.missingAny:null, d:dt.ok?('من '+total+' طالب، '+dt.none+' ما سلّموا ولا مستند، و'+dt.onlyOne+' سلّموا مستند واحد بس من '+dt.perDocCount):'قراءة المستندات فشلت'},
+    {t:'فلوس لسه ما اتحصلتش', n:null, d:moneyOk?'':'مش مقروءة: '+(S.moneyErr||'مفيش قراءة مالية للتوكن ده')},
+    {t:'درجات ما اترصدتش', n:null, d:'شاشة الدرجات لسه عنوان — مفيش قراءة'},
+    {t:'حساب مقفول', n:null, d:'مفيش قراءة للحسابات في البوابة'}
+  ];
+  var h='';
+  h+='<h1>لوحة التحكم</h1>';
+  h+='<p class="sub">المعهد كله · آخر قراءة حقيقية: '+esc(fmtDT(S.lastRead))+'</p>';
+  h+=errBox();
+  h+='<div class="stats">'+
+    '<div class="st"><p class="k">الطلبة</p><div class="v mono">'+num(total)+'</div><p class="n">'+esc(split||'—')+'</p></div>'+
+    '<div class="st"><p class="k">محصل</p><div class="v mono">'+(moneyOk?num(collected):'—')+'</div><p class="n">'+(moneyOk?num(payers)+' طالب دفعوا':'مش مقروء من البوابة')+'</p></div>'+
+    '<div class="st"><p class="k">مستندات</p><div class="v mono'+(dt.ok?' warn':'')+'">'+(dt.ok?num(dt.missingAny):'—')+'</div><p class="n">'+(dt.ok?'من '+num(total)+' طالب':'قراءة المستندات فشلت')+'</p></div>'+
+    '<div class="st"><p class="k">حركة تدقيق</p><div class="v mono">—</div><p class="n">مفيش قراءة للسجل في البوابة</p></div>'+
+  '</div>';
+  h+='<div class="sec"><h2>محتاج تصرف</h2><span class="lbl">'+pend.length+' حاجات مستنية قرار</span></div>';
+  h+='<div class="card" style="padding:2px 14px">';
+  pend.forEach(function(x){
+    h+='<div class="li"><span class="n mono">'+(x.n!=null?num(x.n):'—')+'</span><div class="body"><p class="t">'+esc(x.t)+'</p><p class="d">'+esc(x.d)+'</p></div></div>';
+  });
+  h+='</div>';
+  h+='<div class="sec"><h2>أقسام اللوحة</h2><span class="lbl">اضغط على القسم يفتح</span></div>';
+  h+='<div class="card" style="padding:2px 14px">';
+  var c1=S.cohorts[0]||{}, c2=S.cohorts[1]||{};
+  h+=linkRow('الطلبة', c1.key?('#/cohort/'+encodeURIComponent(c1.key)):'#', usersIco(), num(c1.count)+' و '+num(c2.count)+' · '+(dt.ok?num(dt.missingAny)+' ناقصهم مستندات':'المستندات مش مقروءة'));
+  h+=linkRow('الفلوس','#',cardIco(), moneyOk?(num(collected)+' محصّل'):'مش مقروءة — التوكن مالوش دور المالية');
+  h+='</div>';
+  h+='<div class="sec"><h2>التحكم الكامل</h2><span class="lbl">جوه اللوحة، مش لوحة تانية</span></div>';
+  h+='<div class="card" style="padding:2px 14px">';
+  h+=plainRow('الصلاحيات','مين يشوف إيه، وكل منح بيتسجل');
+  h+=plainRow('المالية','قراية بس، للمدير، وكل قراية بتتسجل');
+  h+=plainRow('إدارة النظام','الفرق، المستندات، الرسوم، سجل التدقيق');
+  h+='</div>';
+  h+='<p class="note">الأرقام دي مقروءة من البوابة بنفس جلسة التطبيق، وكل واحد جنبه وقت قراءته. اللي مكتوب جنبه «مش مقروء» ما بيتحسبش صفر — بيتقال إنه مش مقروء.</p>';
+  return h;
+}
+function usersIco(){return '<svg viewBox="0 0 24 24"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm7 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20c0-3.3 3.1-6 7-6s7 2.7 7 6H2zm15.5 0c-.2-2-1.2-3.7-2.7-4.8.9-.2 1.8-.2 2.7-.2 3.9 0 7 2.7 7 6h-7z"/></svg>'}
+function cardIco(){return '<svg viewBox="0 0 24 24"><path d="M3 5h18a1 1 0 0 1 1 1v3H2V6a1 1 0 0 1 1-1zm-1 6h20v7a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-7zm3 5h6v2H5v-2z"/></svg>'}
+function linkRow(t,href,ic,d){
+  return '<a class="linkrow" href="'+esc(href)+'" style="text-decoration:none;color:inherit">'+
+    '<svg class="chev" viewBox="0 0 24 24" style="width:20px;height:20px;fill:#b9c0cc;transform:scaleX(-1)"><path d="M9 6l6 6-6 6"/></svg>'+
+    '<div class="body"><p class="t">'+esc(t)+'</p><p class="d">'+esc(d)+'</p></div>'+
+    '<span class="ic">'+ic+'</span></a>';
+}
+function plainRow(t,d){
+  return '<div class="linkrow">'+
+    '<span class="tag no">مش في المرور ده</span>'+
+    '<div class="body"><p class="t">'+esc(t)+'</p><p class="d">'+esc(d)+'</p></div></div>';
+}
+
+function cohortHtml(key){
+  var c=S.cohorts.filter(function(x){return x.key===key})[0]||{key:key,label:key};
+  var d=S.data[key]||{};
+  if(S.busy==='load'&&!d.rows) return '<h1>'+esc(c.label||key)+'</h1><p class="sub">بيتحمّل من بوابة التطبيق…</p>'+loadingHtml();
+  var rows=d.rows||[], per=(d.perDoc||[]).length;
+  var missAll=d.missing||{};
+  var missCount=function(r){return (missAll[String(r.code)]||[]).length};
+  var missingAny=rows.filter(function(r){return missCount(r)>0}).length;
+  var noneAtAll=rows.filter(function(r){return per>0&&missCount(r)>=per}).length;
+  var q=String(S.q||'').trim().toLowerCase();
+  var vis=rows.filter(function(r){
+    if(q){
+      var hay=(String(r.name||'')+' '+String(r.code||'')+' '+String(r.phone||'')).toLowerCase();
+      if(hay.indexOf(q)<0 && digits(hay).indexOf(digits(q))<0) return false;
+    }
+    if(S.filter==='docs'&&missCount(r)===0) return false;
+    if(S.filter==='nodocs'&&!(per>0&&missCount(r)>=per)) return false;
+    return true;
+  });
+  var shown=vis.slice(0,80);
+  var h='';
+  h+='<h1>'+esc(c.label||key)+'</h1>';
+  h+='<p class="sub">'+num(rows.length)+' طالب · آخر تحديث '+esc(fmtDT(d.studentsAt))+'</p>';
+  h+='<div class="chips">'+S.cohorts.map(function(x){
+    var short=String(x.label||x.key).replace(/\s*\d{4}\s*-\s*\d{4}/,'').trim();
+    return '<button class="chip" data-coh="'+esc(x.key)+'" aria-pressed="'+(x.key===key)+'">'+esc(short)+' <span class="n">'+num(x.count)+'</span></button>';
+  }).join('')+'</div>';
+  h+='<div class="tabs">'+
+    '<button class="tab" aria-pressed="true">الطلبة</button>'+
+    '<button class="tab" disabled>المحاضرات والحضور</button>'+
+    '<button class="tab" disabled>الدرجات</button>'+
+    '<button class="tab" disabled>المستندات</button>'+
+  '</div>';
+  h+=errBox();
+  h+='<div class="srch"><button class="btn primary" id="addBtn">+ إضافة طالب</button><span class="ic"><svg viewBox="0 0 24 24"><path d="M10 3a7 7 0 1 0 4.2 12.6l4.1 4.1 1.4-1.4-4.1-4.1A7 7 0 0 0 10 3zm0 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10z"/></svg><input id="q" placeholder="بحث بالاسم أو الرقم" value="'+esc(S.q)+'" autocomplete="off"></span></div>';
+  h+='<div class="chips">'+
+    '<button class="chip" data-f="all" aria-pressed="'+(S.filter==='all')+'">الكل <span class="n">'+num(rows.length)+'</span></button>'+
+    '<button class="chip" data-f="docs" aria-pressed="'+(S.filter==='docs')+'">ناقص مستندات <span class="n">'+num(missingAny)+'</span></button>'+
+    '<button class="chip" data-f="nodocs" aria-pressed="'+(S.filter==='nodocs')+'">مفيش مستندات <span class="n">'+num(noneAtAll)+'</span></button>'+
+  '</div>';
+  if(S.adding) h+=addHtml();
+  h+='<div class="sec"><h2>الطلبة</h2><span class="lbl">'+num(vis.length)+' طالب · بتعرض '+num(shown.length)+'</span></div>';
+  h+='<div class="card" style="padding:2px 14px">';
+  if(!shown.length){ h+='<p style="padding:14px 2px;color:var(--muted)">'+(rows.length?'مفيش طالب بالبحث ده.':'مفيش طلبة في الفرقة دي.')+'</p>'; }
+  shown.forEach(function(r,i){
+    var code=String(r.code);
+    var miss=missCount(r);
+    var del=per?per-miss:null;
+    var tags='';
+    if(del!=null){
+      if(del===0) tags+='<span class="tag warn">مفيش مستندات</span>';
+      else tags+='<span class="tag ok">مستند '+del+' من '+per+'</span>';
+    }
+    var pay=String(r.pay||'');
+    if(pay.indexOf('جزئي')>=0) tags+='<span class="tag warn">دفع جزئي</span>';
+    else if(pay.indexOf('مسدد')>=0&&pay.indexOf('غير')<0) tags+='<span class="tag ok">دفع</span>';
+    else tags+='<span class="tag no">ما دفعش</span>';
+    h+='<div class="rw"><span class="idx mono">'+(i+1)+'</span><div class="body">'+
+      '<span class="nm">'+esc(r.name||'بدون اسم')+'</span>'+
+      '<span class="mt">'+esc(code)+(r.group?' · جروب '+esc(r.group):'')+(r.type?' · '+esc(r.type):'')+'</span>'+
+      '<div class="tags">'+tags+'</div></div></div>';
+  });
+  h+='</div>';
+  h+='<p class="note">الصف بيفتح ملفه في مكانه في الشاشة اللي اتيتت. الأسماء هنا من الداتابيز، مش بدائل.</p>';
+  return h;
+}
+function normName(s){
+  return String(s||'').replace(/[إأآا]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[ًٌٍَُِّْـ]/g,'').replace(/\s+/g,' ').trim();
+}
+function findDup(){
+  var a=S.add||{};
+  var nid=digits(a.nid), phone=digits(a.phone), nm=normName(a.name);
+  var out=[];
+  allRows().forEach(function(r){
+    var why=[];
+    if(nid&&digits(r.nid)&&digits(r.nid)===nid) why.push('نفس الرقم القومي');
+    if(phone&&digits(r.phone)&&digits(r.phone)===phone) why.push('نفس التليفون');
+    if(nm.length>6&&normName(r.name)===nm) why.push('نفس الاسم بالحرف');
+    if(why.length) out.push({code:r.code,name:r.name,why:why.join(' + ')});
+  });
+  return out;
+}
+function addHtml(){
+  var a=S.add||{};
+  var dup=S.addDup||[];
+  var h='<div class="card" style="border-color:var(--pink-line)">';
+  h+='<h2 style="margin:0 0 4px">إضافة طالب</h2>';
+  h+='<p class="sub" style="margin:0 0 12px">قبل أي كتابة، الصفحة بتدوّر على نفس الرقم القومي أو التليفون أو الاسم في '+num(allRows().length)+' طالب في المعهد كله.</p>';
+  if(S.addErr) h+='<div class="err">'+esc(S.addErr)+'</div>';
+  if(dup.length){
+    h+='<div class="err">مش هيتحفظ — فيه '+dup.length+' طالب قريب من ده:<br>';
+    dup.slice(0,5).forEach(function(x){ h+='· '+esc(x.name||'')+' ('+esc(x.code||'')+') — '+esc(x.why)+'<br>'; });
+    h+='</div>';
+  }
+  h+='<label class="fld"><span>الاسم</span><input id="aName" value="'+esc(a.name||'')+'"></label>';
+  h+='<label class="fld"><span>الرقم القومي</span><input id="aNid" inputmode="numeric" value="'+esc(a.nid||'')+'"></label>';
+  h+='<label class="fld"><span>تليفون ولي الأمر</span><input id="aPhone" inputmode="numeric" value="'+esc(a.phone||'')+'"></label>';
+  h+='<label class="fld"><span>الجروب</span><input id="aGroup" value="'+esc(a.group||'')+'"></label>';
+  h+='<div style="display:flex;gap:10px;margin-top:6px">'+
+    '<button class="btn primary" id="aSave"'+(dup.length?' disabled':'')+'>'+(S.busy==='add'?'بيحفظ…':'حفظ الطالب')+'</button>'+
+    '<button class="btn ghost" id="aCancel">إلغاء</button></div>';
+  h+='</div>';
+  return h;
+}
+function saveAdd(){
+  var d={name:String(S.add.name||'').trim(),nid:digits(S.add.nid),phone:digits(S.add.phone),group:String(S.add.group||'').trim(),type:'عادي',notes:''};
+  if(!d.name||!d.nid){ S.addErr='الاسم والرقم القومي مطلوبين'; render(); return; }
+  var dup=findDup();
+  if(dup.length){ S.addDup=dup; S.addErr=''; render(); return; }
+  S.busy='add'; S.addErr=''; render();
+  write('addStudent',[S.cohort,d]).then(function(){
+    S.busy=''; S.adding=false; S.add={}; S.addDup=null;
+    toast('الطالب اتضاف في التطبيق (الشيت) — اتأكد');
+    return loadAll();
+  }).catch(function(e){ S.busy=''; S.addErr=e.message||'ما اتحفظش'; render(); });
+}
+function bind(){
+  var u=$('#gu'), p=$('#gp');
+  if(u) u.oninput=function(){ S.gateUser=u.value };
+  if(p) p.oninput=function(){ S.gatePass=p.value };
+  if($('#gShow')) $('#gShow').onclick=function(){ S.showLogin=true; S.gateErr=''; render() };
+  if($('#gBack')) $('#gBack').onclick=function(){ S.showLogin=false; S.gateErr=''; render() };
+  if($('#gSwitch')) $('#gSwitch').onclick=function(){ S.verifier=null; S.showLogin=true; S.gateErr=''; render() };
+  function go(fn){
+    if(S.gateBusy) return;
+    var user=(((u&&u.value)||S.gateUser||S.user||'')+'').trim();
+    var pass=(p&&p.value)||S.gatePass||'';
+    if(!user||!pass){ S.gateErr='اكتب اسم الدخول وكلمة السر'; render(); return; }
+    S.gateBusy=true; S.gateErr=''; render();
+    fn(user,pass).catch(function(e){ S.gateBusy=false; S.gateErr=e.message||'حصل خطأ'; render(); })
+      .then(function(){ S.gateBusy=false; render(); });
+  }
+  if($('#gUnlock')) $('#gUnlock').onclick=function(){ go(function(uu,pp){ return unlock(pp) }) };
+  if($('#gLogin')) $('#gLogin').onclick=function(){ go(function(uu,pp){ return login(uu,pp) }) };
+  if(p) p.onkeydown=function(e){ if(e.key==='Enter'){ var b=$('#gUnlock')||$('#gLogin'); if(b) b.click(); } };
+  Array.prototype.forEach.call(document.querySelectorAll('[data-coh]'),function(b){
+    b.onclick=function(){ location.hash='#/cohort/'+encodeURIComponent(b.getAttribute('data-coh')) };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-f]'),function(b){
+    b.onclick=function(){ S.filter=b.getAttribute('data-f'); render() };
+  });
+  var q=$('#q');
+  if(q) q.oninput=function(){ S.q=q.value; render(); var n=$('#q'); if(n){ n.focus(); n.setSelectionRange(n.value.length,n.value.length) } };
+  if($('#addBtn')) $('#addBtn').onclick=function(){ S.adding=!S.adding; S.addErr=''; S.addDup=null; render() };
+  if($('#aSave')) $('#aSave').onclick=function(){
+    S.add={name:($('#aName')||{}).value||'',nid:($('#aNid')||{}).value||'',phone:($('#aPhone')||{}).value||'',group:($('#aGroup')||{}).value||''};
+    saveAdd(); };
+  if($('#aCancel')) $('#aCancel').onclick=function(){ S.adding=false; S.add={}; S.addDup=null; S.addErr=''; render() };
+}
+window.addEventListener('hashchange',function(){ S.q=''; S.filter='all'; render(); });
+window.addEventListener('online',function(){ render() });
+loadLocal().then(function(){
+  S.gate='gate'; S.showLogin=!S.verifier; render();
+}).catch(function(){
+  S.gate='gate'; S.showLogin=true; S.gateErr='التخزين على الجهاز مش متاح'; render();
+});
+</script>
+</body>
+</html>
