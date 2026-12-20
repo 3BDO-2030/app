@@ -339,13 +339,21 @@ function roleLabel(){
   var s=S.session||{};
   return s.role||s.name||'داخل';
 }
+function route(){
+  var h=(location.hash||'').replace(/^#\/?/,'');
+  if(h==='queries') return {view:'queries'};
+  var m=/^cohort\/([^\/]+)(?:\/([^\/]+))?/.exec(h);
+  if(m) return {view:'cohort', key:decodeURIComponent(m[1]), track:m[2]?decodeURIComponent(m[2]):''};
+  return {view:'dash'};
+}
 function render(){
   var app=$('#app');
   var rt=$('#roleTxt'); if(rt) rt.textContent=roleLabel();
   if(S.gate==='loading'){ app.innerHTML='<div class="skel" style="height:120px"></div><div class="skel"></div><div class="skel"></div>'; bind(); return; }
   if(S.gate==='gate'){ app.innerHTML=gateHtml(); bind(); return; }
-  var m=/^#?\/?cohort\/([^\/]+)/.exec(location.hash||'');
-  if(m) app.innerHTML=cohortHtml(decodeURIComponent(m[1]));
+  var r=route();
+  if(r.view==='queries') app.innerHTML=queriesHtml();
+  else if(r.view==='cohort') app.innerHTML=cohortHtml(r.key, r.track);
   else app.innerHTML=dashHtml();
   bind();
 }
@@ -413,7 +421,7 @@ function dashHtml(){
   var pend=[
     {t:'طلبة ناقصهم مستندات', n:dt.ok?dt.missingAny:null, d:dt.ok?('من '+total+' طالب، '+dt.none+' ما سلّموا ولا مستند، و'+dt.onlyOne+' سلّموا مستند واحد بس من '+dt.perDocCount):'قراءة المستندات فشلت'},
     {t:'فلوس لسه ما اتحصلتش', n:null, d:moneyOk?'':'مش مقروءة: '+(S.moneyErr||'مفيش قراءة مالية للتوكن ده')},
-    {t:'درجات ما اترصدتش', n:null, d:'شاشة الدرجات لسه عنوان — مفيش قراءة'},
+    {t:'درجات ما اترصدتش', n:null, d:'مفيش جدول درجات في القاعدة — الشاشة لسه عنوان'},
     {t:'حساب مقفول', n:null, d:'مفيش قراءة للحسابات في البوابة'}
   ];
   var h='';
@@ -436,12 +444,13 @@ function dashHtml(){
   h+='<div class="card" style="padding:2px 14px">';
   var c1=S.cohorts[0]||{}, c2=S.cohorts[1]||{};
   h+=linkRow('الطلبة', c1.key?('#/cohort/'+encodeURIComponent(c1.key)):'#', usersIco(), num(c1.count)+' و '+num(c2.count)+' · '+(dt.ok?num(dt.missingAny)+' ناقصهم مستندات':'المستندات مش مقروءة'));
+  h+=linkRow('استعلامات','#/queries',searchIco(),'بحث بالاسم أو الكود — تقرير حالة كامل للطالبة');
   h+=linkRow('الفلوس','#',cardIco(), moneyOk?(num(collected)+' محصّل'):'مش مقروءة — التوكن مالوش دور المالية');
   h+='</div>';
   h+='<div class="sec"><h2>التحكم الكامل</h2><span class="lbl">جوه اللوحة، مش لوحة تانية</span></div>';
   h+='<div class="card" style="padding:2px 14px">';
   h+=plainRow('الصلاحيات','مين يشوف إيه، وكل منح بيتسجل');
-  h+=plainRow('المالية','قراية بس، للمدير، وكل قراية بتتسجل');
+  h+=plainRow('المالية','قراية بس، للمدير، وكل قراءة بتتسجل');
   h+=plainRow('إدارة النظام','الفرق، المستندات، الرسوم، سجل التدقيق');
   h+='</div>';
   h+='<p class="note">الأرقام دي مقروءة من البوابة بنفس جلسة التطبيق، وكل واحد جنبه وقت قراءته. اللي مكتوب جنبه «مش مقروء» ما بيتحسبش صفر — بيتقال إنه مش مقروء.</p>';
@@ -449,6 +458,7 @@ function dashHtml(){
 }
 function usersIco(){return '<svg viewBox="0 0 24 24"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm7 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20c0-3.3 3.1-6 7-6s7 2.7 7 6H2zm15.5 0c-.2-2-1.2-3.7-2.7-4.8.9-.2 1.8-.2 2.7-.2 3.9 0 7 2.7 7 6h-7z"/></svg>'}
 function cardIco(){return '<svg viewBox="0 0 24 24"><path d="M3 5h18a1 1 0 0 1 1 1v3H2V6a1 1 0 0 1 1-1zm-1 6h20v7a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-7zm3 5h6v2H5v-2z"/></svg>'}
+function searchIco(){return '<svg viewBox="0 0 24 24"><path d="M10 3a7 7 0 1 0 4.2 12.6l4.1 4.1 1.4-1.4-4.1-4.1A7 7 0 0 0 10 3zm0 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10z"/></svg>'}
 function linkRow(t,href,ic,d){
   return '<a class="linkrow" href="'+esc(href)+'" style="text-decoration:none;color:inherit">'+
     '<svg class="chev" viewBox="0 0 24 24" style="width:20px;height:20px;fill:#b9c0cc;transform:scaleX(-1)"><path d="M9 6l6 6-6 6"/></svg>'+
@@ -461,11 +471,21 @@ function plainRow(t,d){
     '<div class="body"><p class="t">'+esc(t)+'</p><p class="d">'+esc(d)+'</p></div></div>';
 }
 
-function cohortHtml(key){
+var TRACKS=[{slug:'regular',name:'عادي',val:'عادي'},{slug:'premium',name:'مميز',val:'مميز'}];
+function trackVal(slug){ var t=TRACKS.filter(function(x){return x.slug===slug})[0]; return t?t.val:''; }
+function trackName(slug){ var t=TRACKS.filter(function(x){return x.slug===slug})[0]; return t?t.name:''; }
+function rowTrack(r){ return String(r.type||r.track||'').trim(); }
+function cohortRows(key){ return ((S.data[key]||{}).rows)||[]; }
+function countTrack(rows,val){ return rows.filter(function(r){return rowTrack(r)===val}).length; }
+function cohortHtml(key,track){
   var c=S.cohorts.filter(function(x){return x.key===key})[0]||{key:key,label:key};
   var d=S.data[key]||{};
   if(S.busy==='load'&&!d.rows) return '<h1>'+esc(c.label||key)+'</h1><p class="sub">بيتحمّل من بوابة التطبيق…</p>'+loadingHtml();
-  var rows=d.rows||[], per=(d.perDoc||[]).length;
+  var all=cohortRows(key);
+  if(!track) return doorsHtml(key,c,all);
+  var val=trackVal(track);
+  var rows=all.filter(function(r){return rowTrack(r)===val});
+  var per=(d.perDoc||[]).length;
   var missAll=d.missing||{};
   var missCount=function(r){return (missAll[String(r.code)]||[]).length};
   var missingAny=rows.filter(function(r){return missCount(r)>0}).length;
@@ -483,10 +503,13 @@ function cohortHtml(key){
   var shown=vis.slice(0,80);
   var h='';
   h+='<h1>'+esc(c.label||key)+'</h1>';
-  h+='<p class="sub">'+num(rows.length)+' طالب · آخر تحديث '+esc(fmtDT(d.studentsAt))+'</p>';
+  h+='<p class="sub">'+esc(trackName(track))+' · '+num(rows.length)+' طالب · آخر تحديث '+esc(fmtDT(d.studentsAt))+'</p>';
   h+='<div class="chips">'+S.cohorts.map(function(x){
     var short=String(x.label||x.key).replace(/\s*\d{4}\s*-\s*\d{4}/,'').trim();
     return '<button class="chip" data-coh="'+esc(x.key)+'" aria-pressed="'+(x.key===key)+'">'+esc(short)+' <span class="n">'+num(x.count)+'</span></button>';
+  }).join('')+'</div>';
+  h+='<div class="chips">'+TRACKS.map(function(t){
+    return '<button class="chip" data-trk="'+esc(key)+'|'+esc(t.slug)+'" aria-pressed="'+(t.slug===track)+'">'+esc(t.name)+' <span class="n">'+num(countTrack(all,t.val))+'</span></button>';
   }).join('')+'</div>';
   h+='<div class="tabs">'+
     '<button class="tab" aria-pressed="true">الطلبة</button>'+
@@ -495,16 +518,23 @@ function cohortHtml(key){
     '<button class="tab" disabled>المستندات</button>'+
   '</div>';
   h+=errBox();
+  if(!rows.length){
+    h+='<div class="card"><p style="margin:0 0 6px;font-weight:700">مفيش ولا طالبة مسجّلة «'+esc(trackName(track))+'» في '+esc(c.label||key)+'</p>'+
+       '<p style="margin:0;color:var(--muted)">البيانات فيها '+num(all.length)+' طالبة في الفرقة دي، كلهم مسجّلين «'+esc(rowTrack(all[0]||{})||'بدون نوع')+'». الخانة اللي بتميّز عادي عن مميز مش موجودة في الشيت ولا في القاعدة، فالشاشة مش بتقسم قسم مش حقيقي.</p></div>';
+    h+=addHtml();
+    return h;
+  }
   h+='<div class="srch"><button class="btn primary" id="addBtn">+ إضافة طالب</button><span class="ic"><svg viewBox="0 0 24 24"><path d="M10 3a7 7 0 1 0 4.2 12.6l4.1 4.1 1.4-1.4-4.1-4.1A7 7 0 0 0 10 3zm0 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10z"/></svg><input id="q" placeholder="بحث بالاسم أو الرقم" value="'+esc(S.q)+'" autocomplete="off"></span></div>';
   h+='<div class="chips">'+
     '<button class="chip" data-f="all" aria-pressed="'+(S.filter==='all')+'">الكل <span class="n">'+num(rows.length)+'</span></button>'+
     '<button class="chip" data-f="docs" aria-pressed="'+(S.filter==='docs')+'">ناقص مستندات <span class="n">'+num(missingAny)+'</span></button>'+
     '<button class="chip" data-f="nodocs" aria-pressed="'+(S.filter==='nodocs')+'">مفيش مستندات <span class="n">'+num(noneAtAll)+'</span></button>'+
+    '<button class="chip" id="expBtn">تصدير القايمة</button>'+
   '</div>';
   if(S.adding) h+=addHtml();
   h+='<div class="sec"><h2>الطلبة</h2><span class="lbl">'+num(vis.length)+' طالب · بتعرض '+num(shown.length)+'</span></div>';
   h+='<div class="card" style="padding:2px 14px">';
-  if(!shown.length){ h+='<p style="padding:14px 2px;color:var(--muted)">'+(rows.length?'مفيش طالب بالبحث ده.':'مفيش طلبة في الفرقة دي.')+'</p>'; }
+  if(!shown.length){ h+='<p style="padding:14px 2px;color:var(--muted)">مفيش طالب بالبحث ده.</p>'; }
   shown.forEach(function(r,i){
     var code=String(r.code);
     var miss=missCount(r);
@@ -524,15 +554,56 @@ function cohortHtml(key){
       '<div class="tags">'+tags+'</div></div></div>';
   });
   h+='</div>';
-  h+='<p class="note">الصف بيفتح ملفه في مكانه في الشاشة اللي اتيتت. الأسماء هنا من الداتابيز، مش بدائل.</p>';
+  h+='<p class="note">«تصدير القايمة» ملف مستقل فيه بيانات الطالبات (كود، اسم، جروب، رقم قومي، تليفون، مستندات، سداد). ده مش كشف التأمين — كشف التأمين مستند تاني خالص.</p>';
   return h;
+}
+function doorsHtml(key,c,all){
+  var h='';
+  h+='<h1>'+esc(c.label||key)+'</h1>';
+  h+='<p class="sub">'+num(all.length)+' طالب · اختار النوع</p>';
+  h+='<div class="chips">'+S.cohorts.map(function(x){
+    var short=String(x.label||x.key).replace(/\s*\d{4}\s*-\s*\d{4}/,'').trim();
+    return '<button class="chip" data-coh="'+esc(x.key)+'" aria-pressed="'+(x.key===key)+'">'+esc(short)+' <span class="n">'+num(x.count)+'</span></button>';
+  }).join('')+'</div>';
+  h+=errBox();
+  h+='<div class="card" style="padding:2px 14px">';
+  TRACKS.forEach(function(t){
+    var n=countTrack(all,t.val);
+    h+='<a class="linkrow" href="#/cohort/'+encodeURIComponent(key)+'/'+t.slug+'" style="text-decoration:none;color:inherit">'+
+      '<svg class="chev" viewBox="0 0 24 24" style="width:20px;height:20px;fill:#b9c0cc;transform:scaleX(-1)"><path d="M9 6l6 6-6 6"/></svg>'+
+      '<div class="body"><p class="t">'+esc(t.name)+'</p><p class="d">'+num(n)+' طالب'+(n===0?' — مفيش ولا طالبة متسجلة كده':'')+'</p></div>'+
+      '<span class="tag '+(n?'ok':'no')+'">'+num(n)+'</span></a>';
+  });
+  h+='</div>';
+  var types={};
+  all.forEach(function(r){ var k=rowTrack(r)||'بدون نوع'; types[k]=(types[k]||0)+1 });
+  var desc=Object.keys(types).map(function(k){return '«'+k+'»: '+types[k]}).join(' · ');
+  h+='<p class="note">الخانة اللي بتفرّق عادي عن مميز مش موجودة في البيانات دلوقتي — اللي موجود: '+esc(desc)+'. الدفتين شغالين، واللي فيه صفر بيقول إنه صفر بدل ما يوريك قسم مش حقيقي.</p>';
+  return h;
+}
+
+function exportCsv(rows,cohortLabel,trackLabel){
+  var head=['الكود','الاسم','الفرقة','النوع','الجروب','الرقم القومي','تليفون ولي الأمر','مستندات مسلّمة','حالة السداد'];
+  var d=S.data[S.cohort]||{};
+  var per=(d.perDoc||[]).length;
+  var lines=[head.join(',')];
+  rows.forEach(function(r){
+    var miss=(((d.missing||{})[String(r.code)])||[]).length;
+    var cells=[r.code,r.name,cohortLabel,trackLabel,r.group,r.nid,r.phone,(per?per-miss:''),r.pay];
+    lines.push(cells.map(function(c){ var s=String(c==null?'':c); return /[",\n]/.test(s)?('"'+s.replace(/"/g,'""')+'"'):s }).join(','));
+  });
+  var blob=new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv;charset=utf-8'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='students-'+S.cohort+'-'+(trackLabel||'all')+'.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  toast('اتصدّر ملف القايمة ('+rows.length+' صف) — مش كشف التأمين');
 }
 function normName(s){
   return String(s||'').replace(/[إأآا]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[ًٌٍَُِّْـ]/g,'').replace(/\s+/g,' ').trim();
 }
-function findDup(){
-  var a=S.add||{};
-  var nid=digits(a.nid), phone=digits(a.phone), nm=normName(a.name);
+function findDupOne(o){
+  var nid=digits(o.nid), phone=digits(o.phone), nm=normName(o.name);
   var out=[];
   allRows().forEach(function(r){
     var why=[];
@@ -545,37 +616,148 @@ function findDup(){
 }
 function addHtml(){
   var a=S.add||{};
-  var dup=S.addDup||[];
   var h='<div class="card" style="border-color:var(--pink-line)">';
   h+='<h2 style="margin:0 0 4px">إضافة طالب</h2>';
-  h+='<p class="sub" style="margin:0 0 12px">قبل أي كتابة، الصفحة بتدوّر على نفس الرقم القومي أو التليفون أو الاسم في '+num(allRows().length)+' طالب في المعهد كله.</p>';
+  h+='<p class="sub" style="margin:0 0 12px">سطر لكل طالبة: الاسم | الرقم القومي | تليفون ولي الأمر | الجروب. الصفحة بتفحص التكرار في '+num(allRows().length)+' طالبة قبل أي كتابة.</p>';
   if(S.addErr) h+='<div class="err">'+esc(S.addErr)+'</div>';
-  if(dup.length){
-    h+='<div class="err">مش هيتحفظ — فيه '+dup.length+' طالب قريب من ده:<br>';
-    dup.slice(0,5).forEach(function(x){ h+='· '+esc(x.name||'')+' ('+esc(x.code||'')+') — '+esc(x.why)+'<br>'; });
+  if(S.addRes&&S.addRes.length){
+    h+='<div class="card" style="margin:0 0 12px;padding:10px 12px;border-color:var(--pink-line)">';
+    S.addRes.forEach(function(x){ h+='<div style="font-size:13px;margin:2px 0">'+esc(x)+'</div>' });
     h+='</div>';
   }
-  h+='<label class="fld"><span>الاسم</span><input id="aName" value="'+esc(a.name||'')+'"></label>';
-  h+='<label class="fld"><span>الرقم القومي</span><input id="aNid" inputmode="numeric" value="'+esc(a.nid||'')+'"></label>';
-  h+='<label class="fld"><span>تليفون ولي الأمر</span><input id="aPhone" inputmode="numeric" value="'+esc(a.phone||'')+'"></label>';
-  h+='<label class="fld"><span>الجروب</span><input id="aGroup" value="'+esc(a.group||'')+'"></label>';
-  h+='<div style="display:flex;gap:10px;margin-top:6px">'+
-    '<button class="btn primary" id="aSave"'+(dup.length?' disabled':'')+'>'+(S.busy==='add'?'بيحفظ…':'حفظ الطالب')+'</button>'+
+  h+='<label class="fld"><span>الطلبة</span><textarea id="aBulk" rows="5" style="width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-family:inherit;font-size:15px;line-height:1.9">'+esc(a.bulk||'')+'</textarea></label>';
+  h+='<div style="display:flex;gap:10px;margin-top:6px;flex-wrap:wrap">'+
+    '<button class="btn primary" id="aCheck">افحص التكرار</button>'+
+    '<button class="btn primary" id="aSave"'+(S.dupOk?'':' disabled')+'>'+(S.busy==='add'?'بيحفظ…':'حفظ')+'</button>'+
     '<button class="btn ghost" id="aCancel">إلغاء</button></div>';
+  h+='<p class="note">الحفظ بيبعت كل سطر صالح لوحده، ولو سطر فشل بيقولك أنهي سطر وليه.</p>';
   h+='</div>';
   return h;
 }
-function saveAdd(){
-  var d={name:String(S.add.name||'').trim(),nid:digits(S.add.nid),phone:digits(S.add.phone),group:String(S.add.group||'').trim(),type:'عادي',notes:''};
-  if(!d.name||!d.nid){ S.addErr='الاسم والرقم القومي مطلوبين'; render(); return; }
-  var dup=findDup();
-  if(dup.length){ S.addDup=dup; S.addErr=''; render(); return; }
-  S.busy='add'; S.addErr=''; render();
-  write('addStudent',[S.cohort,d]).then(function(){
-    S.busy=''; S.adding=false; S.add={}; S.addDup=null;
-    toast('الطالب اتضاف في التطبيق (الشيت) — اتأكد');
-    return loadAll();
-  }).catch(function(e){ S.busy=''; S.addErr=e.message||'ما اتحفظش'; render(); });
+function parseBulk(){
+  var lines=String((S.add||{}).bulk||'').split('\n').map(function(x){return x.trim()}).filter(Boolean);
+  return lines.map(function(ln){
+    var p=ln.split('|').map(function(x){return x.trim()});
+    return {name:p[0]||'',nid:digits(p[1]||''),phone:digits(p[2]||''),group:p[3]||''};
+  });
+}
+function checkBulk(){
+  var rows=parseBulk();
+  if(!rows.length){ S.addErr='اكتب سطر واحد على الأقل'; render(); return; }
+  var res=[], ok=0;
+  rows.forEach(function(r,i){
+    if(!r.name||!r.nid){ res.push('سطر '+(i+1)+': الاسم والرقم القومي مطلوبين'); return; }
+    var d=findDupOne(r);
+    if(d.length){ res.push('سطر '+(i+1)+' ('+r.name+'): مرفوض — '+d[0].name+' ('+d[0].code+') '+d[0].why); }
+    else { res.push('سطر '+(i+1)+' ('+r.name+'): تمام، مفيش تكرار'); ok++; }
+  });
+  S.addRes=res; S.dupOk=(ok>0); S.addErr=''; render();
+}
+function saveBulk(){
+  var rows=parseBulk().filter(function(r){return r.name&&r.nid&&!findDupOne(r).length});
+  if(!rows.length){ S.addErr='مفيش سطر صالح للحفظ'; render(); return; }
+  S.busy='add'; render();
+  var done=[], i=0;
+  function step(){
+    if(i>=rows.length){
+      S.busy=''; S.addRes=done; S.adding=false; S.add={}; S.dupOk=false;
+      toast('خلص: '+done.filter(function(x){return x.indexOf('اتحفظ')>=0}).length+' من '+rows.length);
+      return loadAll();
+    }
+    var r=rows[i++];
+    var d={name:r.name,nid:r.nid,phone:r.phone,group:r.group,type:S.trackVal||'عادي',notes:''};
+    write('addStudent',[S.cohort,d]).then(function(){
+      done.push('اتحفظ: '+r.name);
+    }).catch(function(e){
+      done.push('فشل: '+r.name+' — '+(e.message||'خطأ'));
+    }).then(step);
+  }
+  step();
+}
+
+function findStudent(q){
+  var s=String(q||'').trim().toLowerCase();
+  if(!s) return null;
+  var all=allRows();
+  var byCode=all.filter(function(r){return String(r.code||'').toLowerCase()===s})[0];
+  if(byCode) return byCode;
+  var byNid=all.filter(function(r){return digits(r.nid)===digits(s)&&digits(s).length>6})[0];
+  if(byNid) return byNid;
+  var byName=all.filter(function(r){return String(r.name||'').toLowerCase().indexOf(s)>=0})[0];
+  return byName||null;
+}
+function cohortOf(code){
+  var found=null;
+  S.cohorts.forEach(function(c){
+    ((S.data[c.key]||{}).rows||[]).forEach(function(r){ if(String(r.code)===String(code)) found=c.key });
+  });
+  return found;
+}
+function queriesHtml(){
+  var h='';
+  h+='<h1>استعلامات</h1>';
+  h+='<p class="sub">بحث بالاسم أو الكود أو الرقم القومي — تقرير حالة كامل، كل قسم وبياناته ومصدره.</p>';
+  h+=errBox();
+  h+='<div class="srch"><button class="btn primary" id="qGo">استعلام</button><span class="ic"><svg viewBox="0 0 24 24"><path d="M10 3a7 7 0 1 0 4.2 12.6l4.1 4.1 1.4-1.4-4.1-4.1A7 7 0 0 0 10 3zm0 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10z"/></svg><input id="q2" placeholder="اسم الطالبة أو الكود" value="'+esc(S.q2||'')+'" autocomplete="off"></span></div>';
+  if(S.qBusy) return h+loadingHtml();
+  if(S.qErr) return h+'<div class="err">'+esc(S.qErr)+'</div>';
+  if(!S.qHit) return h+'<p class="note">مفيش استعلام لسه. اكتب اسم أو كود واضغط استعلام — التقرير بيقرا من بوابة التطبيق وقتها.</p>';
+  var r=S.qHit, ck=cohortOf(r.code)||S.cohort;
+  var d=S.data[ck]||{};
+  var per=(d.perDoc||[]).length;
+  var miss=((d.missing||{})[String(r.code)])||[];
+  var del=per?per-miss.length:null;
+  h+='<div class="card" style="background:var(--navy);color:#fff;border:none;border-radius:18px;box-shadow:7px 7px 0 var(--pink);margin:6px 0 16px">'+
+     '<div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap">'+
+     '<div><div style="font-size:12px;color:#aab6cd">'+esc((S.cohorts.filter(function(x){return x.key===ck})[0]||{}).label||ck)+' · '+esc(rowTrack(r)||'بدون نوع')+'</div>'+
+     '<div style="font-size:22px;font-weight:800;margin:4px 0">'+esc(r.name||'بدون اسم')+'</div>'+
+     '<div style="font-size:13px;color:#c9d2e4" class="mono">'+esc(r.code)+'</div></div>'+
+     '<div style="text-align:center"><div style="font-size:26px;font-weight:800">'+(del==null?'—':del+'/'+per)+'</div><div style="font-size:11px;color:#c9d2e4">مستندات</div></div>'+
+     '</div></div>';
+  h+='<div class="sec"><h2>استكمال الملف والمستندات</h2><span class="lbl">المصدر: getDocsScreen · '+esc(fmtDT(d.docsAt))+'</span></div>';
+  h+='<div class="card" style="padding:2px 14px">';
+  if(!per){ h+='<p style="color:var(--muted);padding:12px 2px">قراءة المستندات فشلت أو لسه ما وصلتش — العدد مش صفر، هو غير مقروء.</p>'; }
+  else (d.perDoc||[]).forEach(function(doc){
+    var ok=miss.indexOf(doc.name)<0;
+    h+='<div class="li"><span class="tag '+(ok?'ok':'warn')+'">'+(ok?'مسلّم':'ناقص')+'</span><div class="body"><p class="t">'+esc(doc.name)+'</p></div></div>';
+  });
+  h+='</div>';
+  h+='<div class="sec"><h2>السداد</h2><span class="lbl">المصدر: getStudentFile · '+esc(fmtDT(S.qAt))+'</span></div>';
+  h+='<div class="card" style="padding:2px 14px">';
+  if(S.qFileErr){ h+='<div class="err" style="margin:10px 0">قراءة السداد فشلت: '+esc(S.qFileErr)+' — الرقم ده مش صفر، هو غير مقروء.</div>'; }
+  else if(!S.qFile){ h+='<p style="color:var(--muted);padding:12px 2px">بيتحمّل…</p>'; }
+  else {
+    var pays=S.qFile.payments||[];
+    if(!pays.length) h+='<p style="color:var(--muted);padding:12px 2px">مفيش سداد مسجل للطالبة دي في قراءة getStudentFile.</p>';
+    pays.forEach(function(p){
+      h+='<div class="li"><span class="n mono">'+esc(p.amount||'')+'</span><div class="body"><p class="t">'+esc(p.itemName||p.item||p.name||'سداد')+'</p><p class="d">'+esc(p.paid_on||p.date||'')+'</p></div></div>';
+    });
+    if(pays.length){
+      var tot=pays.reduce(function(a,p){ return a+(Number(p.amount)||0) },0);
+      h+='<div class="li"><span class="n mono">'+num(tot)+'</span><div class="body"><p class="t">الإجمالي المسجل</p><p class="d">مجموع '+pays.length+' سداد من نفس القراءة</p></div></div>';
+    }
+  }
+  h+='</div>';
+  h+='<div class="sec"><h2>الحضور</h2><span class="lbl">مفيش مصدر</span></div>';
+  h+='<div class="card"><p style="margin:0;color:var(--muted)">مفيش قراءة حضور متاحة للصفحة من البوابة. مش بحسبها صفر — الشاشة بتقول إنها مش مقروءة.</p></div>';
+  h+='<div class="sec"><h2>الدرجات</h2><span class="lbl">مفيش مصدر</span></div>';
+  h+='<div class="card"><p style="margin:0;color:var(--muted)">مفيش قراءة درجات متاحة للصفحة. نفس القاعدة: مش صفر، غير مقروءة.</p></div>';
+  h+='<p class="note">كل قسم فوقه مصدره ووقت قراءته. اللي مش مقروء مكتوب جنبه إنه مش مقروء، ومفيش رقم بديل بيشبه الصفر.</p>';
+  return h;
+}
+
+function runQuery(){
+  var q=String(S.q2||'').trim();
+  if(!q){ S.qErr='اكتب اسم أو كود'; S.qHit=null; render(); return; }
+  var hit=findStudent(q);
+  if(!hit){ S.qErr='مفيش طالبة بالاسم أو الكود ده في '+num(allRows().length)+' طالبة'; S.qHit=null; S.qFile=null; render(); return; }
+  S.qErr=''; S.qHit=hit; S.qFile=null; S.qFileErr=''; S.qBusy=true; S.qAt=Date.now(); render();
+  var ck=cohortOf(hit.code)||S.cohort;
+  read('getStudentFile',[ck,String(hit.code)]).then(function(f){
+    S.qFile=f||{}; S.qBusy=false; S.qAt=Date.now(); render();
+  }).catch(function(e){
+    S.qFileErr=e.message||'فشلت'; S.qBusy=false; S.qAt=Date.now(); render();
+  });
 }
 function bind(){
   var u=$('#gu'), p=$('#gp');
@@ -599,18 +781,29 @@ function bind(){
   Array.prototype.forEach.call(document.querySelectorAll('[data-coh]'),function(b){
     b.onclick=function(){ location.hash='#/cohort/'+encodeURIComponent(b.getAttribute('data-coh')) };
   });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-trk]'),function(b){
+    b.onclick=function(){ var p2=b.getAttribute('data-trk').split('|'); location.hash='#/cohort/'+encodeURIComponent(p2[0])+'/'+encodeURIComponent(p2[1]) };
+  });
   Array.prototype.forEach.call(document.querySelectorAll('[data-f]'),function(b){
     b.onclick=function(){ S.filter=b.getAttribute('data-f'); render() };
   });
   var q=$('#q');
   if(q) q.oninput=function(){ S.q=q.value; render(); var n=$('#q'); if(n){ n.focus(); n.setSelectionRange(n.value.length,n.value.length) } };
-  if($('#addBtn')) $('#addBtn').onclick=function(){ S.adding=!S.adding; S.addErr=''; S.addDup=null; render() };
-  if($('#aSave')) $('#aSave').onclick=function(){
-    S.add={name:($('#aName')||{}).value||'',nid:($('#aNid')||{}).value||'',phone:($('#aPhone')||{}).value||'',group:($('#aGroup')||{}).value||''};
-    saveAdd(); };
-  if($('#aCancel')) $('#aCancel').onclick=function(){ S.adding=false; S.add={}; S.addDup=null; S.addErr=''; render() };
+  var q2=$('#q2');
+  if(q2){ q2.oninput=function(){ S.q2=q2.value }; q2.onkeydown=function(e){ if(e.key==='Enter') runQuery() } }
+  if($('#qGo')) $('#qGo').onclick=runQuery;
+  if($('#addBtn')) $('#addBtn').onclick=function(){ S.adding=!S.adding; S.addErr=''; S.addRes=null; S.dupOk=false; render() };
+  if($('#aCheck')) $('#aCheck').onclick=function(){ S.add={bulk:($('#aBulk')||{}).value||''}; checkBulk() };
+  if($('#aSave')) $('#aSave').onclick=function(){ S.add={bulk:($('#aBulk')||{}).value||''}; saveBulk() };
+  if($('#aCancel')) $('#aCancel').onclick=function(){ S.adding=false; S.add={}; S.addRes=null; S.dupOk=false; S.addErr=''; render() };
+  if($('#expBtn')) $('#expBtn').onclick=function(){
+    var r=route();
+    var rows=cohortRows(r.key).filter(function(x){return rowTrack(x)===trackVal(r.track)});
+    var c=S.cohorts.filter(function(x){return x.key===r.key})[0]||{};
+    exportCsv(rows,c.label||r.key,trackName(r.track));
+  };
 }
-window.addEventListener('hashchange',function(){ S.q=''; S.filter='all'; render(); });
+window.addEventListener('hashchange',function(){ S.q=''; S.filter='all'; render() });
 window.addEventListener('online',function(){ render() });
 loadLocal().then(function(){
   S.gate='gate'; S.showLogin=!S.verifier; render();
