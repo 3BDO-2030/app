@@ -317,17 +317,29 @@ function tryMoney(){
 }
 function allRows(){ var out=[]; S.cohorts.forEach(function(c){ ((S.data[c.key]||{}).rows||[]).forEach(function(r){ out.push(r) }) }); return out }
 function totalStudents(){ var n=0; S.cohorts.forEach(function(c){ n+=Number(c.count||(((S.data[c.key]||{}).rows)||[]).length||0) }); return n }
+function nidValid(v){ var s=digits(v)||''; return /^[23][0-9]{13}$/.test(s) }
+function idDocName(perDoc){ var a=(perDoc||[]).filter(function(d){return /بطاقة|قومي/.test(String(d.name||''))}); return a.length?a[0].name:null }
+function naDocs(r,missList,perDoc){
+  if(!r) return 0;
+  var nm=idDocName(perDoc); if(!nm) return 0;
+  if(nidValid(r.nid)) return 0;
+  if((missList||[]).indexOf(nm)<0) return 0;
+  return 1;
+}
 function docsTotals(){
-  var t={students:0, none:0, onlyOne:0, missingAny:0, perDocCount:0, ok:false};
+  var t={students:0, none:0, onlyOne:0, missingAny:0, perDocCount:0, na:0, ok:false};
   S.cohorts.forEach(function(c){
     var d=S.data[c.key]; if(!d||!d.docs) return;
     t.ok=true;
     var per=(d.perDoc||[]).length; if(per) t.perDocCount=per;
     var rows=d.rows||[]; t.students+=rows.length;
     rows.forEach(function(r){
-      var miss=(d.missing[String(r.code)]||[]).length;
-      if(per&&miss>=per) t.none++;
-      else if(per&&miss===per-1) t.onlyOne++;
+      var mm=(d.missing[String(r.code)]||[]);
+      var na=naDocs(r,mm,d.perDoc); t.na+=na;
+      var appl=Math.max(0,per-na);
+      var miss=Math.max(0,mm.length-na);
+      if(appl&&miss>=appl) t.none++;
+      else if(appl&&miss===appl-1) t.onlyOne++;
       if(miss>0) t.missingAny++;
     });
   });
@@ -431,7 +443,7 @@ function dashHtml(){
   var pend=[
     {t:'مستنداتهم غير مسجلة — الفرقة الأولى', n:dt.ok?c1:null, d:dt.ok?('من '+num((S.cohorts[0]||{}).count)+' طالبة'):'قراءة المستندات فشلت'},
     {t:'مستنداتهم غير مسجلة — الفرقة الثانية', n:dt.ok?c2:null, d:dt.ok?('من '+num((S.cohorts[1]||{}).count)+' طالبة'):'قراءة المستندات فشلت'},
-    {t:'تفصيل المستندات على المعهد', n:dt.ok?dt.missingAny:null, d:dt.ok?(num(dt.none)+' مسجل 0 من '+num(dt.perDocCount)+' · '+num(dt.onlyOne)+' مسجل مستند واحد · '+num(dt.missingAny-dt.none-dt.onlyOne)+' مسجل أكتر — المجموع '+num(dt.missingAny)+' من '+num(total)):'قراءة المستندات فشلت'},
+    {t:'تفصيل المستندات على المعهد', n:dt.ok?dt.missingAny:null, d:dt.ok?(num(dt.none)+' مسجل 0 من '+num(dt.perDocCount)+' · '+num(dt.onlyOne)+' مسجل مستند واحد · '+num(dt.missingAny-dt.none-dt.onlyOne)+' مسجل أكتر — المجموع '+num(dt.missingAny)+' من '+num(total)+(dt.na?(' · '+num(dt.na)+' بطاقة الرقم القومي عندهم «لا ينطبق» (مفيش رقم صحيح من ١٤ رقم)'):'')):'قراءة المستندات فشلت'},
     {t:'فلوس غير مسددة أو جزئية', n:null, d:'مش مقروءة: '+(S.moneyErr||'مفيش قراءة مالية للتوكن ده')+' — محتاجة دفتر سداد فيه الجزئي والاسترداد ورقم الإيصال'},
     {t:'غياب فوق الحد هذا الأسبوع', n:null, d:'جدول الحضور ٠ صف — مفيش محاضرات مسجلة، والنسبة NULL مش صفر'},
     {t:'محاضرات خلصت ودرجاتها ما اترصدتش', n:null, d:'الدرجات متسجلة في القاعدة (v_student_results) بس مفيش قراءة بتوصلها من البوابة — مفيش صفر هنا، في مسار قراءة ناقص'},
@@ -445,7 +457,7 @@ function dashHtml(){
   h+='<div class="stats">'+
     '<div class="st"><p class="k">الطلبة</p><div class="v mono">'+num(total)+'</div><p class="n">'+esc(split||'—')+'</p></div>'+
     '<div class="st"><p class="k">محصل</p><div class="v mono">'+(moneyOk?num(collected):'—')+'</div><p class="n">'+(moneyOk?num(payers)+' طالب دفعوا':'مش مقروء من البوابة')+'</p></div>'+
-    '<div class="st"><p class="k">مستندات غير مسجلة</p><div class="v mono'+(dt.ok?' warn':'')+'">'+(dt.ok?num(dt.missingAny):'—')+'</div><p class="n">'+(dt.ok?'من '+num(total)+' طالب':'قراءة المستندات فشلت')+'</p></div>'+
+    '<div class="st"><p class="k">مستندات غير مسجلة</p><div class="v mono'+(dt.ok?' warn':'')+'">'+(dt.ok?num(dt.missingAny):'—')+'</div><p class="n">'+(dt.ok?('من '+num(total)+' طالب'+(dt.na?(' · '+num(dt.na)+' لا ينطبق'):'')):'قراءة المستندات فشلت')+'</p></div>'+
     '<div class="st"><p class="k">حركة تدقيق</p><div class="v mono">—</div><p class="n">مفيش قراءة للسجل في البوابة</p></div>'+
   '</div>';
   h+='<div class="sec"><h2>طابور الشغل</h2><span class="lbl">'+pend.length+' بنود — كل بند برقمه أو بحالته</span></div>';
@@ -560,11 +572,14 @@ function cohortHtml(key,track){
   shown.forEach(function(r,i){
     var code=String(r.code);
     var miss=missCount(r);
-    var del=per?per-miss:null;
+    var na=naDocs(r,(missAll[String(r.code)]||[]),d.perDoc);
+    var appl=Math.max(0,per-na);
+    var del=appl?Math.max(0,appl-(miss-na)):null;
     var tags='';
     if(del!=null){
-      if(del===0) tags+='<span class="tag no">مستندات غير مسجلة</span>';
-      else tags+='<span class="tag ok">مسجل '+del+' من '+per+'</span>';
+      var naTxt=na?(' · '+num(na)+' لا ينطبق'):'';
+      if(del===0) tags+='<span class="tag no">مستندات غير مسجلة'+(na?(' ('+num(0)+' من '+num(appl)+naTxt+')'):'')+'</span>';
+      else tags+='<span class="tag ok">مسجل '+del+' من '+appl+naTxt+'</span>';
     }
     var pay=String(r.pay||'');
     if(pay.indexOf('جزئي')>=0) tags+='<span class="tag warn">دفع جزئي</span>';
@@ -728,13 +743,15 @@ function queriesHtml(){
   var d=S.data[ck]||{};
   var per=(d.perDoc||[]).length;
   var miss=((d.missing||{})[String(r.code)])||[];
-  var del=per?per-miss.length:null;
+  var na=naDocs(r,miss,d.perDoc);
+  var appl=Math.max(0,per-na);
+  var del=appl?Math.max(0,appl-(miss.length-na)):null;
   h+='<div class="card" style="background:var(--navy);color:#fff;border:none;border-radius:18px;box-shadow:7px 7px 0 var(--pink);margin:6px 0 16px">'+
      '<div style="display:flex;justify-content:space-between;gap:14px;align-items:flex-start;flex-wrap:wrap">'+
      '<div><div style="font-size:12px;color:#aab6cd">'+esc((S.cohorts.filter(function(x){return x.key===ck})[0]||{}).label||ck)+' · '+esc(rowTrack(r)||'بدون نوع')+'</div>'+
      '<div style="font-size:22px;font-weight:800;margin:4px 0">'+esc(r.name||'بدون اسم')+'</div>'+
      '<div style="font-size:13px;color:#c9d2e4" class="mono">'+esc(r.code)+'</div></div>'+
-     '<div style="text-align:center"><div style="font-size:26px;font-weight:800">'+(del==null?'—':del+'/'+per)+'</div><div style="font-size:11px;color:#c9d2e4">مستندات مسجلة</div></div>'+
+     '<div style="text-align:center"><div style="font-size:26px;font-weight:800">'+(del==null?'—':del+'/'+appl)+'</div><div style="font-size:11px;color:#c9d2e4">'+(na?('مستندات مسجلة · '+num(na)+' لا ينطبق'):'مستندات مسجلة')+'</div></div>'+
      '</div></div>';
   h+=secHead('الصورة','مفيش مصدر');
   h+='<div class="card"><div style="display:flex;gap:14px;align-items:center">'+
@@ -787,9 +804,8 @@ function queriesHtml(){
   h+='</div>';
   h+=secHead('سجل المستندات','المصدر: getDocsScreen · '+esc(fmtDT(d.docsAt)));
   h+='<div class="card" style="padding:2px 14px">';
-  h+='<div class="li"><span class="tag no">سجل</span><div class="body"><p class="t">'+(del==null?'—':del+' من '+per+' مسجل مستلم')+'</p><p class="d">ده اللي في سجل المستندات فعلًا. اللي مش مسجل مش «ناقص» — هو غير مسجل، ومفيش سجل يقول إنها ما سلّمتش.</p></div></div>';
-  var nidDigits=digits(r.nid)||'';
-  var noNid=!(/^[23][0-9]{13}$/.test(nidDigits));
+  h+='<div class="li"><span class="tag no">سجل</span><div class="body"><p class="t">'+(del==null?'—':(del+' من '+appl+' مسجل مستلم'+(na?' · '+num(na)+' لا ينطبق':'')))+'</p><p class="d">ده اللي في سجل المستندات فعلًا. اللي مش مسجل مش «ناقص» — هو غير مسجل، ومفيش سجل يقول إنها ما سلّمتش.</p></div></div>';
+  var noNid=!nidValid(r.nid);
   if(per) (d.perDoc||[]).forEach(function(doc){
     var ok=miss.indexOf(doc.name)<0;
     var isId=/بطاقة|قومي/.test(String(doc.name||''));
