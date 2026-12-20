@@ -729,9 +729,6 @@ function queriesHtml(){
   var per=(d.perDoc||[]).length;
   var miss=((d.missing||{})[String(r.code)])||[];
   var del=per?per-miss.length:null;
-  var fileState = !per ? 'unk' : (del===0?'none':(del>=per?'full':'part'));
-  var fileWord = fileState==='full'?'الملف كامل':(fileState==='none'?'ما سلّمتش ولا مستند':(fileState==='part'?'الملف ناقص':'غير مقروء'));
-  var fileTag = fileState==='full'?'ok':(fileState==='part'?'warn':'no');
   h+='<div class="card" style="background:var(--navy);color:#fff;border:none;border-radius:18px;box-shadow:7px 7px 0 var(--pink);margin:6px 0 16px">'+
      '<div style="display:flex;justify-content:space-between;gap:14px;align-items:flex-start;flex-wrap:wrap">'+
      '<div><div style="font-size:12px;color:#aab6cd">'+esc((S.cohorts.filter(function(x){return x.key===ck})[0]||{}).label||ck)+' · '+esc(rowTrack(r)||'بدون نوع')+'</div>'+
