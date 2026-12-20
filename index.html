@@ -426,11 +426,16 @@ function dashHtml(){
     moneyOk=(payers!=null||collected!=null);
   }
   var split=S.cohorts.map(function(c){return c.count}).filter(function(x){return x!=null}).join(' + ');
+  var c1=0,c2=0;
+  S.cohorts.forEach(function(c){ var dd=S.data[c.key]||{}; var mm=dd.missing||{}; var nn=(dd.rows||[]).filter(function(r){return (mm[String(r.code)]||[]).length>0}).length; if(c.key===S.cohorts[0].key) c1=nn; else c2=nn; });
   var pend=[
-    {t:'طلبة ناقصهم مستندات', n:dt.ok?dt.missingAny:null, d:dt.ok?('من '+total+' طالب، '+dt.none+' ما سلّموا ولا مستند، و'+dt.onlyOne+' سلّموا مستند واحد بس من '+dt.perDocCount):'قراءة المستندات فشلت'},
-    {t:'فلوس لسه ما اتحصلتش', n:null, d:moneyOk?'':'مش مقروءة: '+(S.moneyErr||'مفيش قراءة مالية للتوكن ده')},
-    {t:'درجات ما اترصدتش', n:null, d:'مفيش جدول درجات في القاعدة — الشاشة لسه عنوان'},
-    {t:'حساب مقفول', n:null, d:'مفيش قراءة للحسابات في البوابة'}
+    {t:'ناقصهم مستندات — الفرقة الأولى', n:dt.ok?c1:null, d:dt.ok?('من '+num((S.cohorts[0]||{}).count)+' طالبة'):'قراءة المستندات فشلت'},
+    {t:'ناقصهم مستندات — الفرقة الثانية', n:dt.ok?c2:null, d:dt.ok?('من '+num((S.cohorts[1]||{}).count)+' طالبة'):'قراءة المستندات فشلت'},
+    {t:'فلوس غير مسددة أو جزئية', n:null, d:'مش مقروءة: '+(S.moneyErr||'مفيش قراءة مالية للتوكن ده')+' — محتاجة دفتر سداد فيه الجزئي والاسترداد ورقم الإيصال'},
+    {t:'غياب فوق الحد هذا الأسبوع', n:null, d:'جدول الحضور ٠ صف — مفيش محاضرات مسجلة، والنسبة NULL مش صفر'},
+    {t:'محاضرات خلصت ودرجاتها ما اترصدتش', n:null, d:'مفيش قراءة درجات في البوابة، ومفيش دورة اعتماد درجات'},
+    {t:'طلبات دخول مستنية موافقة', n:null, d:'مفيش قراءة لطلبات الدخول من البوابة'},
+    {t:'كتابات فشلت من امبارح', n:null, d:'مفيش قراءة لسجل الكتابات من البوابة'}
   ];
   var h='';
   h+='<h1>لوحة التحكم</h1>';
@@ -442,7 +447,7 @@ function dashHtml(){
     '<div class="st"><p class="k">مستندات</p><div class="v mono'+(dt.ok?' warn':'')+'">'+(dt.ok?num(dt.missingAny):'—')+'</div><p class="n">'+(dt.ok?'من '+num(total)+' طالب':'قراءة المستندات فشلت')+'</p></div>'+
     '<div class="st"><p class="k">حركة تدقيق</p><div class="v mono">—</div><p class="n">مفيش قراءة للسجل في البوابة</p></div>'+
   '</div>';
-  h+='<div class="sec"><h2>محتاج تصرف</h2><span class="lbl">'+pend.length+' حاجات مستنية قرار</span></div>';
+  h+='<div class="sec"><h2>طابور الشغل</h2><span class="lbl">'+pend.length+' بنود — كل بند برقمه أو بحالته</span></div>';
   h+='<div class="card" style="padding:2px 14px">';
   pend.forEach(function(x){
     h+='<div class="li"><span class="n mono">'+(x.n!=null?num(x.n):'—')+'</span><div class="body"><p class="t">'+esc(x.t)+'</p><p class="d">'+esc(x.d)+'</p></div></div>';
@@ -490,7 +495,11 @@ function cohortHtml(key,track){
   var d=S.data[key]||{};
   if(S.busy==='load'&&!d.rows) return '<h1>'+esc(c.label||key)+'</h1><p class="sub">بيتحمّل من بوابة التطبيق…</p>'+loadingHtml();
   var all=cohortRows(key);
-  if(!track) return doorsHtml(key,c,all);
+  var bothTracks=(countTrack(all,'عادي')>0 && countTrack(all,'مميز')>0);
+  if(!track){
+    if(bothTracks) return doorsHtml(key,c,all);
+    track='regular';
+  }
   var val=trackVal(track);
   var rows=all.filter(function(r){return rowTrack(r)===val});
   var per=(d.perDoc||[]).length;
@@ -516,9 +525,13 @@ function cohortHtml(key,track){
     var short=String(x.label||x.key).replace(/\s*\d{4}\s*-\s*\d{4}/,'').trim();
     return '<button class="chip" data-coh="'+esc(x.key)+'" aria-pressed="'+(x.key===key)+'">'+esc(short)+' <span class="n">'+num(x.count)+'</span></button>';
   }).join('')+'</div>';
-  h+='<div class="chips">'+TRACKS.map(function(t){
-    return '<button class="chip" data-trk="'+esc(key)+'|'+esc(t.slug)+'" aria-pressed="'+(t.slug===track)+'">'+esc(t.name)+' <span class="n">'+num(countTrack(all,t.val))+'</span></button>';
-  }).join('')+'</div>';
+  if(bothTracks){
+    h+='<div class="chips">'+TRACKS.map(function(t){
+      return '<button class="chip" data-trk="'+esc(key)+'|'+esc(t.slug)+'" aria-pressed="'+(t.slug===track)+'">'+esc(t.name)+' <span class="n">'+num(countTrack(all,t.val))+'</span></button>';
+    }).join('')+'</div>';
+  } else {
+    h+='<p class="note" style="margin:0 0 12px">كل '+num(all.length)+' طالبة مسجلة «'+esc(rowTrack(all[0]||{})||'بدون نوع')+'» — خانة النوع موجودة (student_type) ومفيش فيها غير قيمة واحدة، فمفيش فلتر عادي/مميز يظهر. أول ما حد يتسجل «مميز» الفلتر بيظهر لوحده.</p>';
+  }
   h+='<div class="tabs">'+
     '<button class="tab" aria-pressed="true">الطلبة</button>'+
     '<button class="tab" disabled>المحاضرات والحضور</button>'+
@@ -870,7 +883,7 @@ loadLocal().then(function(){
 });
 
 function tabBar(active){
-  var tabs=[['queries','استعلامات'],['students','الطلبة'],['insurance','كشف التأمين'],['doctors','الدكاترة'],['attendance','الحضور']];
+  var tabs=[['queries','استعلامات'],['students','الطلبة'],['doctors','الدكاترة'],['attendance','الحضور']];
   return '<div class="tabs">'+tabs.map(function(t){
     return '<button class="tab" data-tab="'+t[0]+'" aria-pressed="'+(t[0]===active)+'">'+esc(t[1])+'</button>';
   }).join('')+'</div>';
