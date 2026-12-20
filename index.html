@@ -683,8 +683,7 @@ function findStudent(q){
   if(byCode) return byCode;
   var byNid=all.filter(function(r){return digits(r.nid)===digits(s)&&digits(s).length>6})[0];
   if(byNid) return byNid;
-  var byName=all.filter(function(r){return String(r.name||'').toLowerCase().indexOf(s)>=0})[0];
-  return byName||null;
+  return all.filter(function(r){return String(r.name||'').toLowerCase().indexOf(s)>=0})[0]||null;
 }
 function cohortOf(code){
   var found=null;
@@ -693,6 +692,7 @@ function cohortOf(code){
   });
   return found;
 }
+function secHead(t,src){ return '<div class="sec"><h2>'+esc(t)+'</h2><span class="lbl">'+esc(src)+'</span></div>' }
 function queriesHtml(){
   var h='';
   h+='<h1>استعلامات</h1>';
@@ -707,56 +707,103 @@ function queriesHtml(){
   var per=(d.perDoc||[]).length;
   var miss=((d.missing||{})[String(r.code)])||[];
   var del=per?per-miss.length:null;
+  var fileState = !per ? 'unk' : (del===0?'none':(del>=per?'full':'part'));
+  var fileWord = fileState==='full'?'الملف كامل':(fileState==='none'?'ما سلّمتش ولا مستند':(fileState==='part'?'الملف ناقص':'غير مقروء'));
+  var fileTag = fileState==='full'?'ok':(fileState==='part'?'warn':'no');
   h+='<div class="card" style="background:var(--navy);color:#fff;border:none;border-radius:18px;box-shadow:7px 7px 0 var(--pink);margin:6px 0 16px">'+
-     '<div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap">'+
+     '<div style="display:flex;justify-content:space-between;gap:14px;align-items:flex-start;flex-wrap:wrap">'+
      '<div><div style="font-size:12px;color:#aab6cd">'+esc((S.cohorts.filter(function(x){return x.key===ck})[0]||{}).label||ck)+' · '+esc(rowTrack(r)||'بدون نوع')+'</div>'+
      '<div style="font-size:22px;font-weight:800;margin:4px 0">'+esc(r.name||'بدون اسم')+'</div>'+
      '<div style="font-size:13px;color:#c9d2e4" class="mono">'+esc(r.code)+'</div></div>'+
      '<div style="text-align:center"><div style="font-size:26px;font-weight:800">'+(del==null?'—':del+'/'+per)+'</div><div style="font-size:11px;color:#c9d2e4">مستندات</div></div>'+
      '</div></div>';
-  h+='<div class="sec"><h2>استكمال الملف والمستندات</h2><span class="lbl">المصدر: getDocsScreen · '+esc(fmtDT(d.docsAt))+'</span></div>';
+  h+=secHead('الصورة','مفيش مصدر');
+  h+='<div class="card"><div style="display:flex;gap:14px;align-items:center">'+
+     '<div style="width:72px;height:72px;border-radius:16px;background:var(--grey-soft);display:grid;place-items:center;color:#9aa3b2;font-size:11px;flex:none;text-align:center;line-height:1.3">مفيش<br>صورة</div>'+
+     '<p style="margin:0;color:var(--muted);font-size:13px">مفيش خانة صورة للطالبة في البيانات اللي البوابة بتقراها — لا في جدول الطلبة ولا في أي جدول تاني. الإطار الفاضي ده بيقول الحقيقة، مش بيوعد بصورة.</p>'+
+     '</div></div>';
+  h+=secHead('الحضور',(S.qAtt&&S.qAtt.ok)?('المصدر: '+S.qAtt.fn+' · '+fmtDT(S.qAt)):'مفيش مصدر');
   h+='<div class="card" style="padding:2px 14px">';
-  if(!per){ h+='<p style="color:var(--muted);padding:12px 2px">قراءة المستندات فشلت أو لسه ما وصلتش — العدد مش صفر، هو غير مقروء.</p>'; }
-  else (d.perDoc||[]).forEach(function(doc){
-    var ok=miss.indexOf(doc.name)<0;
-    h+='<div class="li"><span class="tag '+(ok?'ok':'warn')+'">'+(ok?'مسلّم':'ناقص')+'</span><div class="body"><p class="t">'+esc(doc.name)+'</p></div></div>';
-  });
+  if(!S.qAtt||!S.qAtt.ok){ h+='<p style="color:var(--muted);padding:12px 2px">مفيش قراءة حضور متاحة للصفحة من البوابة'+((S.qAtt&&S.qAtt.err)?(' ('+esc(S.qAtt.err)+')'):'')+'. مش بحسبها صفر — مكتوب إنها غير مقروءة.</p>'; }
+  else {
+    var at=S.qAtt.data||{}; var rowsA=at.rows||at||[];
+    if(!Array.isArray(rowsA)||!rowsA.length) h+='<p style="color:var(--muted);padding:12px 2px">القراءة رجعت فاضية — مفيش حضور مسجل للطالبة دي.</p>';
+    else rowsA.slice(0,12).forEach(function(a){
+      var st=String(a.state||a.status||'');
+      h+='<div class="li"><span class="tag '+(st.indexOf('غ')>=0?'warn':'ok')+'">'+esc(st||'—')+'</span><div class="body"><p class="t">'+esc(a.lecture||a.title||a.date||'محاضرة')+'</p></div></div>';
+    });
+  }
   h+='</div>';
-  h+='<div class="sec"><h2>السداد</h2><span class="lbl">المصدر: getStudentFile · '+esc(fmtDT(S.qAt))+'</span></div>';
+  h+=secHead('الدرجات والنتيجة',(S.qGrades&&S.qGrades.ok)?('المصدر: '+S.qGrades.fn+' · '+fmtDT(S.qAt)):'مفيش مصدر');
+  h+='<div class="card" style="padding:2px 14px">';
+  if(!S.qGrades||!S.qGrades.ok){
+    h+='<p style="color:var(--muted);padding:12px 2px">مفيش قراءة درجات متاحة للصفحة من البوابة'+((S.qGrades&&S.qGrades.err)?(' ('+esc(S.qGrades.err)+')'):'')+'. الدرجات موجودة في القاعدة لكن مفيش قراءة بتوصلها من هنا، فالقسم بيقول كده بدل ما يحط صفر أو «ناجح».</p>';
+  } else {
+    var g=S.qGrades.data||{}; var rowsG=g.rows||g||[];
+    if(!Array.isArray(rowsG)||!rowsG.length) h+='<p style="color:var(--muted);padding:12px 2px">القراءة رجعت فاضية — مفيش درجات مرصودة.</p>';
+    else {
+      var pass=rowsG.filter(function(x){return x.passed===true}).length, fail=rowsG.filter(function(x){return x.passed===false}).length;
+      rowsG.slice(0,12).forEach(function(x){
+        h+='<div class="li"><span class="tag '+(x.passed===true?'ok':(x.passed===false?'warn':'no'))+'">'+(x.passed===true?'ناجح':(x.passed===false?'راسب':(x.grade_label||'—')))+'</span><div class="body"><p class="t">'+esc(x.course_code||x.course||'مادة')+'</p><p class="d">'+esc(x.grade_label||'')+((x.total_points!=null)?(' · '+esc(x.total_points)+' نقطة'):'')+'</p></div></div>';
+      });
+      h+='<div class="li"><span class="n mono">'+num(pass)+'/'+num(pass+fail)+'</span><div class="body"><p class="t">مواد ناجحة</p><p class="d">من '+num(rowsG.length)+' مادة في القراءة</p></div></div>';
+    }
+  }
+  h+='</div>';
+  h+=secHead('السداد',S.qFileErr?'فشلت القراءة':('المصدر: getStudentFile · '+fmtDT(S.qAt)));
   h+='<div class="card" style="padding:2px 14px">';
   if(S.qFileErr){ h+='<div class="err" style="margin:10px 0">قراءة السداد فشلت: '+esc(S.qFileErr)+' — الرقم ده مش صفر، هو غير مقروء.</div>'; }
   else if(!S.qFile){ h+='<p style="color:var(--muted);padding:12px 2px">بيتحمّل…</p>'; }
   else {
     var pays=S.qFile.payments||[];
-    if(!pays.length) h+='<p style="color:var(--muted);padding:12px 2px">مفيش سداد مسجل للطالبة دي في قراءة getStudentFile.</p>';
+    if(!pays.length) h+='<p style="color:var(--muted);padding:12px 2px">مفيش سداد مسجل للطالبة دي.</p>';
     pays.forEach(function(p){
       h+='<div class="li"><span class="n mono">'+esc(p.amount||'')+'</span><div class="body"><p class="t">'+esc(p.itemName||p.item||p.name||'سداد')+'</p><p class="d">'+esc(p.paid_on||p.date||'')+'</p></div></div>';
     });
     if(pays.length){
       var tot=pays.reduce(function(a,p){ return a+(Number(p.amount)||0) },0);
-      h+='<div class="li"><span class="n mono">'+num(tot)+'</span><div class="body"><p class="t">الإجمالي المسجل</p><p class="d">مجموع '+pays.length+' سداد من نفس القراءة</p></div></div>';
+      h+='<div class="li"><span class="n mono">'+num(tot)+'</span><div class="body"><p class="t">الإجمالي المسدد</p><p class="d">مجموع '+pays.length+' سداد من نفس القراءة</p></div></div>';
     }
   }
   h+='</div>';
-  h+='<div class="sec"><h2>الحضور</h2><span class="lbl">مفيش مصدر</span></div>';
-  h+='<div class="card"><p style="margin:0;color:var(--muted)">مفيش قراءة حضور متاحة للصفحة من البوابة. مش بحسبها صفر — الشاشة بتقول إنها مش مقروءة.</p></div>';
-  h+='<div class="sec"><h2>الدرجات</h2><span class="lbl">مفيش مصدر</span></div>';
-  h+='<div class="card"><p style="margin:0;color:var(--muted)">مفيش قراءة درجات متاحة للصفحة. نفس القاعدة: مش صفر، غير مقروءة.</p></div>';
+  h+=secHead('اكتمال ملف التقديم','المصدر: getDocsScreen · '+esc(fmtDT(d.docsAt)));
+  h+='<div class="card" style="padding:2px 14px">';
+  h+='<div class="li"><span class="tag '+fileTag+'">'+esc(fileWord)+'</span><div class="body"><p class="t">'+(del==null?'—':del+' من '+per+' مستند')+'</p><p class="d">'+(fileState==='none'?'ما سلّمتش ولا مستند':(fileState==='part'?'في نواقص — التفاصيل تحت':'الملف كامل'))+'</p></div></div>';
+  if(per) (d.perDoc||[]).forEach(function(doc){
+    var ok=miss.indexOf(doc.name)<0;
+    h+='<div class="li"><span class="tag '+(ok?'ok':'warn')+'">'+(ok?'مسلّم':'ناقص')+'</span><div class="body"><p class="t">'+esc(doc.name)+'</p></div></div>';
+  });
+  h+='</div>';
   h+='<p class="note">كل قسم فوقه مصدره ووقت قراءته. اللي مش مقروء مكتوب جنبه إنه مش مقروء، ومفيش رقم بديل بيشبه الصفر.</p>';
   return h;
 }
 
+function probeRead(names,args){
+  var i=0, lastErr='';
+  function next(){
+    if(i>=names.length) return Promise.resolve({ok:false,err:lastErr});
+    var fn=names[i++];
+    return read(fn,args).then(function(d){ return {ok:true,fn:fn,data:d} })
+      .catch(function(e){ lastErr=e.message||'فشلت'; return next(); });
+  }
+  return next();
+}
 function runQuery(){
   var q=String(S.q2||'').trim();
   if(!q){ S.qErr='اكتب اسم أو كود'; S.qHit=null; render(); return; }
   var hit=findStudent(q);
   if(!hit){ S.qErr='مفيش طالبة بالاسم أو الكود ده في '+num(allRows().length)+' طالبة'; S.qHit=null; S.qFile=null; render(); return; }
-  S.qErr=''; S.qHit=hit; S.qFile=null; S.qFileErr=''; S.qBusy=true; S.qAt=Date.now(); render();
+  S.qErr=''; S.qHit=hit; S.qFile=null; S.qFileErr=''; S.qGrades=null; S.qAtt=null;
+  S.qBusy=true; S.qAt=Date.now(); render();
   var ck=cohortOf(hit.code)||S.cohort;
-  read('getStudentFile',[ck,String(hit.code)]).then(function(f){
-    S.qFile=f||{}; S.qBusy=false; S.qAt=Date.now(); render();
-  }).catch(function(e){
-    S.qFileErr=e.message||'فشلت'; S.qBusy=false; S.qAt=Date.now(); render();
+  Promise.all([
+    read('getStudentFile',[ck,String(hit.code)]).then(function(f){ return {ok:true,data:f} }).catch(function(e){ return {ok:false,err:e.message||'فشلت'} }),
+    probeRead(['getStudentResults','getResults','getGrades','getMarks','getStudentMarks'],[ck,String(hit.code)]),
+    probeRead(['getAttendance','getStudentAttendance','getAttendanceSheet'],[ck,String(hit.code)])
+  ]).then(function(res){
+    if(res[0].ok){ S.qFile=res[0].data||{}; S.qFileErr=''; } else { S.qFile=null; S.qFileErr=res[0].err; }
+    S.qGrades=res[1]; S.qAtt=res[2];
+    S.qBusy=false; S.qAt=Date.now(); render();
   });
 }
 function bind(){
