@@ -788,13 +788,14 @@ function queriesHtml(){
   h+=secHead('سجل المستندات','المصدر: getDocsScreen · '+esc(fmtDT(d.docsAt)));
   h+='<div class="card" style="padding:2px 14px">';
   h+='<div class="li"><span class="tag no">سجل</span><div class="body"><p class="t">'+(del==null?'—':del+' من '+per+' مسجل مستلم')+'</p><p class="d">ده اللي في سجل المستندات فعلًا. اللي مش مسجل مش «ناقص» — هو غير مسجل، ومفيش سجل يقول إنها ما سلّمتش.</p></div></div>';
-  var noNid=(digits(r.nid)||'').length<14;
+  var nidDigits=digits(r.nid)||'';
+  var noNid=!(/^[23][0-9]{13}$/.test(nidDigits));
   if(per) (d.perDoc||[]).forEach(function(doc){
     var ok=miss.indexOf(doc.name)<0;
     var isId=/بطاقة|قومي/.test(String(doc.name||''));
     var st= ok?'مسجل مستلم' : (isId&&noNid?'لا ينطبق':'غير مسجل');
     var tg= ok?'ok' : (isId&&noNid?'no':'warn');
-    h+='<div class="li"><span class="tag '+tg+'">'+esc(st)+'</span><div class="body"><p class="t">'+esc(doc.name)+'</p>'+(isId&&noNid?'<p class="d">مفيش رقم قومي مسجل للطالبة، فالمستند ده مش ممكن يكون موجود</p>':'')+'</div></div>';
+    h+='<div class="li"><span class="tag '+tg+'">'+esc(st)+'</span><div class="body"><p class="t">'+esc(doc.name)+'</p>'+(isId&&noNid?'<p class="d">مفيش رقم قومي صحيح من ١٤ رقم للطالبة (فاضي أو ناقص)، فالمستند ده مش ممكن يكون موجود</p>':'')+'</div></div>';
   });
   h+='<div class="li"><span class="tag no">إفادة إدارية</span><div class="body"><p class="t">2026-12-20 — الملفات كاملة</p><p class="d">دي إفادة إدارية من الإدارة، مش سجل متحقق. السجل فوق هو اللي بيتحاسب عليه.</p></div></div>';
   h+='</div>';
