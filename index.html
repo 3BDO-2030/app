@@ -431,9 +431,10 @@ function dashHtml(){
   var pend=[
     {t:'ناقصهم مستندات — الفرقة الأولى', n:dt.ok?c1:null, d:dt.ok?('من '+num((S.cohorts[0]||{}).count)+' طالبة'):'قراءة المستندات فشلت'},
     {t:'ناقصهم مستندات — الفرقة الثانية', n:dt.ok?c2:null, d:dt.ok?('من '+num((S.cohorts[1]||{}).count)+' طالبة'):'قراءة المستندات فشلت'},
+    {t:'تفصيل المستندات على المعهد', n:dt.ok?dt.missingAny:null, d:dt.ok?(num(dt.none)+' ما سلّموا ولا مستند · '+num(dt.onlyOne)+' سلّموا مستند واحد · '+num(dt.missingAny-dt.none-dt.onlyOne)+' سلّموا أكتر — المجموع '+num(dt.missingAny)+' من '+num(total)):'قراءة المستندات فشلت'},
     {t:'فلوس غير مسددة أو جزئية', n:null, d:'مش مقروءة: '+(S.moneyErr||'مفيش قراءة مالية للتوكن ده')+' — محتاجة دفتر سداد فيه الجزئي والاسترداد ورقم الإيصال'},
     {t:'غياب فوق الحد هذا الأسبوع', n:null, d:'جدول الحضور ٠ صف — مفيش محاضرات مسجلة، والنسبة NULL مش صفر'},
-    {t:'محاضرات خلصت ودرجاتها ما اترصدتش', n:null, d:'مفيش قراءة درجات في البوابة، ومفيش دورة اعتماد درجات'},
+    {t:'محاضرات خلصت ودرجاتها ما اترصدتش', n:null, d:'الدرجات متسجلة في القاعدة (v_student_results) بس مفيش قراءة بتوصلها من البوابة — مفيش صفر هنا، في مسار قراءة ناقص'},
     {t:'طلبات دخول مستنية موافقة', n:null, d:'مفيش قراءة لطلبات الدخول من البوابة'},
     {t:'كتابات فشلت من امبارح', n:null, d:'مفيش قراءة لسجل الكتابات من البوابة'}
   ];
@@ -894,7 +895,7 @@ function studentsTab(){
   h+=tabBar('students');
   h+='<div class="card"><p style="margin:0 0 8px;font-weight:700">اللي موجود في البيانات دلوقتي</p>'+
      '<div class="li"><span class="n mono">'+num(total)+'</span><div class="body"><p class="t">طالبة نشطة</p><p class="d">في الفرقتين، مقروءة من getStudents</p></div></div>'+
-     '<div class="li"><span class="n mono">627</span><div class="body"><p class="t">في أرشيف الطلبة</p><p class="d">جدول students_archive — الأرشيف اللي الشيت بيعمله</p></div></div>'+
+     '<div class="li"><span class="n mono">627</span><div class="body"><p class="t">صف في students_archive</p><p class="d">624 منهم موجودين كمان في الطلبة النشطة — يعني ده نسخة/لقطة من الكشف مش أرشيف ناس مشيت. مش بيتحسب كتاريخ.</p></div></div>'+
      '<div class="li"><span class="n mono">3</span><div class="body"><p class="t">محذوفة ومؤرشفة</p><p class="d">students_deleted: كل صف فيه سبب الحذف ومين حذف ووقت النقل</p></div></div>'+
      '</div>';
   h+='<div class="sec"><h2>الأربع أفعال</h2><span class="lbl">كل واحدة وشرطها من القاعدة</span></div>';
@@ -922,8 +923,8 @@ function doctorsTab(){
   var h='<h1>الدكاترة</h1><p class="sub">القايمة والمادة والفرقة والصلاحيات.</p>';
   h+=tabBar('doctors');
   h+='<div class="card"><p style="margin:0 0 8px;font-weight:700">اللي في القاعدة</p>'+
-     '<div class="li"><span class="n mono">0</span><div class="body"><p class="t">صفوف في جدول doctors</p><p class="d">الأعمدة: doctor_code, full_name, specialty, mobile, status, notes — الجدول موجود وفاضي</p></div></div>'+
-     '<div class="li"><span class="n mono">10</span><div class="body"><p class="t">مادة في courses</p><p class="d">كل مادة فيها خانة doctor و cohort_id و pass_mark — يعني الإسناد متسجل على المادة، مش على الدكتور</p></div></div>'+
+     '<div class="li"><span class="n mono">0</span><div class="body"><p class="t">صفوف في جدول doctors</p><p class="d">الأعمدة: doctor_code, full_name, specialty, mobile, status, notes — الجدول موجود وفاضي، فمفيش قايمة تتعرض</p></div></div>'+
+     '<div class="li"><span class="n mono">10</span><div class="body"><p class="t">مادة في courses</p><p class="d">خانة الإسناد اسمها doctor على جدول courses، وجنبها cohort_id و pass_mark. الخانة موجودة وفاضية في العشر مواد كلها.</p></div></div>'+
      '</div>';
   h+='<div class="card"><p style="margin:0;color:var(--muted)">مفيش دكاترة متسجلين، فالقايمة فاضية فعلاً مش معطلة. الإسناد (مادة وفرقة) موجود على المادة؛ أول ما يتسجل دكتور على مادة، بيظهر من نفس الخانة.</p></div>';
   h+='<div class="sec"><h2>الصلاحيات</h2><span class="lbl">مش مقروءة للصفحة</span></div>';
